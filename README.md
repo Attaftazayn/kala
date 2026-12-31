@@ -21,12 +21,12 @@ Lightweight, local-first, customizable, and zero paywalls.
 
 <br />
 
-<img src="docs/assets/split-idle.png" width="460" alt="Kala Split Mode Idle Notch" />
+<img src="docs/assets/split-idle.png" width="295" alt="Kala Split Mode Idle Notch" />
 
 <br />
 <br />
 
-<img src="docs/assets/compact-media-dark.png" width="600" alt="Kala Dark Mode Media Player" />
+<img src="docs/assets/compact-media-dark.png" width="680" alt="Kala Dark Mode Media Player with Synced Lyrics" />
 
 </div>
 
@@ -37,27 +37,40 @@ Lightweight, local-first, customizable, and zero paywalls.
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/compact-widgets-dark.png" alt="Compact Dark Notch Widgets" />
-      <br /><sub><b>Compact Widgets</b> — side-by-side Weather &amp; Calendar</sub>
+      <img src="docs/assets/compact-today-dark.png" alt="Compact Today Mini Hub" />
+      <br /><sub><b>Compact Today Hub</b> — date, weather, next prayer, agenda &amp; inbox</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/settings-widgets-dark.png" alt="Widgets Picker Settings" />
-      <br /><sub><b>Live Widget Picker</b> — Moon, Water, Prayer, Focus, Battery, Weather</sub>
+      <img src="docs/assets/compact-ocr-dark.png" alt="Compact Offline Screen OCR" />
+      <br /><sub><b>Compact Screen OCR</b> — offline region capture, upload &amp; Ctrl+V</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/full-ai-dark.png" alt="Ask Kala AI Workbench" />
-      <br /><sub><b>Ask Kala AI</b> — multi-provider chat, vision, calculator &amp; translate</sub>
+      <img src="docs/assets/compact-calendar-dark.png" alt="Compact Color-Coded Monthly Calendar" />
+      <br /><sub><b>Color-Coded Calendar</b> — monthly grid &amp; categorized agenda</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/full-tasks-dark.png" alt="Kala Full Workbench Tasks & Calendar" />
-      <br /><sub><b>Full Workbench</b> — Tasks &amp; interactive monthly calendar</sub>
+      <img src="docs/assets/compact-widgets-dark.png" alt="Compact Side-by-Side Widgets" />
+      <br /><sub><b>Compact Widgets</b> — side-by-side Water &amp; Weather</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/full-tasks-dark.png" alt="Full Workbench Tasks & Calendar" />
+      <br /><sub><b>Full Workbench</b> — natural-language Tasks &amp; interactive calendar</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/full-ai-dark.png" alt="Full Workbench Ask Kala AI" />
+      <br /><sub><b>Ask Kala AI</b> — multi-provider chat, vision, calculator &amp; translate</sub>
     </td>
   </tr>
 </table>
 
-<sub>*Note: Preview screenshots were captured during iterative QA before the full-English <code>v0.2.15</code> UI translation and the <code>Today</code>/<code>OCR</code> compact pages update.*</sub>
+<div align="center">
+  <img src="docs/assets/settings-widgets-dark.png" width="620" alt="Kala Live Widget Picker Settings" />
+  <br /><sub><b>Live Widget Picker</b> — Next Prayer, Water, Focus Today, World Clock, Battery, Moon, Countdown &amp; Weather</sub>
+</div>
 
 ---
 
