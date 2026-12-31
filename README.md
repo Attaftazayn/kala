@@ -26,7 +26,7 @@ Lightweight, local-first, customizable, and zero paywalls.
 <br />
 <br />
 
-<img src="docs/assets/media-lyrics-glass.png" width="760" alt="Kala Frosted Glass Media & Synced Lyrics" />
+<img src="docs/assets/compact-media-dark.png" width="600" alt="Kala Dark Mode Media Player" />
 
 </div>
 
@@ -37,30 +37,25 @@ Lightweight, local-first, customizable, and zero paywalls.
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/compact-widgets-light.png" alt="Compact Light Notch Widgets" />
-      <br /><sub><b>Classic Light Notch</b> — seamless concave ears + live widgets</sub>
+      <img src="docs/assets/compact-widgets-dark.png" alt="Compact Dark Notch Widgets" />
+      <br /><sub><b>Compact Widgets</b> — side-by-side Weather &amp; Calendar</sub>
     </td>
-    <td width="50%" align="center">
-      <img src="docs/assets/compact-calendar-light.png" alt="Compact Calendar View" />
-      <br /><sub><b>Compact Calendar</b> — 1-month grid with color-coded event legend</sub>
-    </td>
-  </tr>
-  <tr>
     <td width="50%" align="center">
       <img src="docs/assets/settings-widgets-dark.png" alt="Widgets Picker Settings" />
       <br /><sub><b>Live Widget Picker</b> — Moon, Water, Prayer, Focus, Battery, Weather</sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/settings-appearance-light.png" alt="Appearance Settings Light Mode" />
-      <br /><sub><b>Appearance Controls</b> — Classic / Floating, Arch / Split, Glass & Themes</sub>
+      <img src="docs/assets/full-ai-dark.png" alt="Ask Kala AI Workbench" />
+      <br /><sub><b>Ask Kala AI</b> — multi-provider chat, vision, calculator &amp; translate</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/full-tasks-dark.png" alt="Kala Full Workbench Tasks & Calendar" />
+      <br /><sub><b>Full Workbench</b> — Tasks &amp; interactive monthly calendar</sub>
     </td>
   </tr>
 </table>
-
-<p align="center">
-  <img src="docs/assets/full-tasks-dark.png" width="820" alt="Kala Full Workbench Tasks & Calendar" />
-  <br /><sub><b>Full Workbench</b> — expanded multi-tab view for Tasks, Notes, Media, AI, Focus, Shelf, Clipboard & System</sub>
-</p>
 
 <sub>*Note: Preview screenshots were captured during iterative QA before the full-English <code>v0.2.15</code> UI translation and the <code>Today</code>/<code>OCR</code> compact pages update.*</sub>
 
