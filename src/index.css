@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+:root {
+  --accent-rgb: 59, 130, 246;     /* Default vibrant royal blue */
+  --accent-ink-rgb: 59, 130, 246; /* Readable accent text color */
+  --accent-on: #ffffff;           /* Text color on solid accent pills */
+  --accent-hex: #3b82f6;
+  --surface: #1c1c1c;             /* Windows 11 charcoal gray */
+  --surface-elev: #242424;
+  --ink: #f5f5f7;
+  --ink-muted: #a1a1aa;
+  --ink-dim: #71717a;
+  --line: rgba(255, 255, 255, 0.11);
+  --notch-rim: rgba(255, 255, 255, 0.16);
+  --glass-blur: 24px;
+  --glass-opacity: 0.94;
+  --edge-opacity: 0.22;
+  font-family: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+:root[data-notch-theme="light"] {
+  --ink: #141418;
+  --ink-muted: #52525b;
+  --ink-dim: #71717a;
+  --line: rgba(0, 0, 0, 0.1);
+  --notch-rim: rgba(0, 0, 0, 0.12);
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .kala-notch-shell {
+    background: #1c1c1c;
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    box-shadow:
+      0 20px 50px -14px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+  }
+
+  /* Attached solid shell uses outer SVG ears + continuous drop-shadow so ZERO seam appears */
+  .kala-notch-shell-attached {
+    background: #1c1c1c;
+    color: var(--ink);
+    filter: drop-shadow(0 0 0.75px rgba(255, 255, 255, 0.28)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
+  }
+
+  :root[data-notch-theme="light"] .kala-notch-shell {
+    background: #f4f4f7;
+    box-shadow:
+      0 18px 44px -14px rgba(0, 0, 0, 0.24),
+      0 0 0 1px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+    color: #141418;
+  }
+
+  :root[data-notch-theme="light"] .kala-notch-shell-attached {
+    background: #f4f4f7;
+    color: #141418;
+    filter: drop-shadow(0 0 0.75px rgba(0, 0, 0, 0.24)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.18));
+  }
+
+  /* Bottom taskbar-fused notch: subtle top edge hairline only so it melts into Windows taskbar */
+  .kala-notch-shell-bottom {
+    color: var(--ink);
+    filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.14)) drop-shadow(0 -8px 20px rgba(0, 0, 0, 0.35));
+  }
+
+  :root[data-notch-theme="light"] .kala-notch-shell-bottom {
+    color: #141418;
+    filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.14)) drop-shadow(0 -8px 18px rgba(0, 0, 0, 0.12));
+  }
+
+  /* Lightweight GPU-friendly Glass (Windows charcoal tint) */
+  .kala-notch-glass {
+    background: linear-gradient(
+      180deg,
+      rgba(42, 42, 42, 0.62) 0%,
+      rgba(28, 28, 28, 0.74) 100%
+    );
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+      0 22px 52px -14px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    color: var(--ink);
+  }
+
+  :root[data-notch-theme="light"] .kala-notch-glass {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(240, 240, 245, 0.68) 100%
+    );
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    box-shadow:
+      0 18px 42px -14px rgba(0, 0, 0, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+    color: #141418;
+  }
+
+  .kala-chassis {
+    background: linear-gradient(
+      180deg,
+      rgba(36, 36, 36, var(--glass-opacity)) 0%,
+      rgba(28, 28, 28, min(0.98, calc(var(--glass-opacity) + 0.04))) 100%
+    );
+    backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.65);
+    color: var(--ink);
+  }
+
+  :root[data-notch-theme="light"] .kala-chassis {
+    background: linear-gradient(
+      180deg,
+      rgba(252, 252, 254, 0.94) 0%,
+      rgba(241, 241, 246, 0.96) 100%
+    );
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.22);
+    color: #141418;
+  }
+
+  .kala-settings-shell {
+    background: #202020;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f5f5f7;
+  }
+
+  .kala-settings-sidebar {
+    background: #181818;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .kala-settings-group {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  :root[data-notch-theme="light"] .kala-settings-shell {
+    background: #f5f5f8;
+    border-color: rgba(0, 0, 0, 0.12);
+    color: #141418;
+  }
+
+  :root[data-notch-theme="light"] .kala-settings-sidebar {
+    background: #eaeaf0;
+    border-right-color: rgba(0, 0, 0, 0.09);
+  }
+
+  :root[data-notch-theme="light"] .kala-settings-group {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.09);
+  }
+
+  .kala-well {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .kala-widget-card {
+    background: linear-gradient(180deg, #282828 0%, #1c1c1c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .kala-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ink);
+    transition: all 140ms ease;
+  }
+
+  .kala-btn:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: rgba(var(--accent-rgb), 0.34);
+  }
+
+  .kala-btn:active {
+    transform: scale(0.95);
+  }
+
+  .kala-accent-pill {
+    background: rgb(var(--accent-rgb));
+    color: var(--accent-on);
+    font-weight: 600;
+  }
+
+  .kala-accent-ghost {
+    background: rgba(var(--accent-rgb), 0.16);
+    border: 1px solid rgba(var(--accent-rgb), 0.4);
+    color: var(--ink);
+  }
+
+  .kala-rule-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+  }
+
+  /* Clean minimal pill scrubber (matches compact media notch aesthetic) */
+  .kala-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.18);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .kala-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: #f5f5f7;
+    border: none;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    transition: transform 120ms ease;
+  }
+
+  .kala-range::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+  }
+}
+
+/* Adaptive Light-mode contrast inside the notch & HUD (preserves gradient album tiles & solid accent pills) */
+:root[data-notch-theme="light"] .kala-notch-adaptive {
+  color: #141418;
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#f4f0fa\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#f6f3fc\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white,
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:text-white:hover,
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:text-\[\#f4f0fa\]:hover {
+  color: #141418;
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#9e94b4\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#9e94b4\]\/55,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#7c7192\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#c9c0dc\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#e6ddf5\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#d9cff0\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#d9cff0\]\/80,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#cfc4e3\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#cfc4e3\]\/80,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white\/70,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white\/60,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white\/55,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white\/50,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white\/45,
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-white\/40 {
+  color: #3f3f46;
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#cbb2ff\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .text-\[\#d8c4ff\] {
+  color: rgb(var(--accent-ink-rgb));
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-\[\#f4f0fa\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white {
+  background-color: #18181b;
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.04\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.05\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.06\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.07\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.08\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.11\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/\[0\.14\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/10,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/12,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/15,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/16,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/18,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/20,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-black\/15,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-black\/25,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-\[\#242030\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-\[\#24202e\]\/60,
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-\[\#2a2634\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:bg-white\/10:hover,
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:bg-white\/\[0\.05\]:hover,
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:bg-white\/\[0\.06\]:hover,
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:bg-white\/\[0\.14\]:hover,
+:root[data-notch-theme="light"] .kala-notch-adaptive .hover\:bg-white\/\[0\.15\]:hover {
+  background-color: rgba(0, 0, 0, 0.065);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-white\/10,
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-white\/12,
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-white\/15,
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-white\/20,
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-white\/\[0\.06\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-white\/\[0\.08\],
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-\[\#f4f0fa\]\/10,
+:root[data-notch-theme="light"] .kala-notch-adaptive .border-\[\#f4f0fa\]\/16 {
+  border-color: rgba(0, 0, 0, 0.11);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .divide-white\/\[0\.06\] > :not(:first-child) {
+  border-color: rgba(0, 0, 0, 0.075);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .bg-white\/20.text-white {
+  background-color: #ffffff;
+  color: #141418;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-well {
+  background: rgba(0, 0, 0, 0.045);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-widget-card {
+  background: linear-gradient(180deg, #ffffff 0%, #ececf1 100%);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-btn {
+  background: rgba(0, 0, 0, 0.055);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #141418;
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-range {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-range::-webkit-slider-thumb {
+  background: #18181b;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-notch-theme="light"] .kala-notch-adaptive [data-keep-light],
+:root[data-notch-theme="light"] .kala-notch-adaptive [data-keep-light] .text-white,
+:root[data-notch-theme="light"] .kala-notch-adaptive [data-keep-light] .text-white\/85,
+:root[data-notch-theme="light"] .kala-notch-adaptive [data-keep-light] .text-\[\#f4f0fa\] {
+  color: #ffffff;
+}
+
+/* Keep solid accent pill text legible on Light mode */
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-accent-pill,
+:root[data-notch-theme="light"] .kala-notch-adaptive .kala-accent-pill .text-\[\#130d20\] {
+  color: var(--accent-on);
+}
+
+/* Subtle custom scrollbars */
+.kala-scroll::-webkit-scrollbar {
+  width: 4.5px;
+  height: 4.5px;
+}
+
+.kala-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kala-scroll::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.45);
+  border-radius: 9999px;
+}
+
+/* Organic mini waveform */
+@keyframes kala-wave {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+.kala-wave-bar {
+  transform-origin: center;
+  animation: kala-wave 0.95s ease-in-out infinite;
+}
+
+@keyframes kala-wave-h {
+  0%, 100% { transform: scaleX(0.28); }
+  50% { transform: scaleX(1); }
+}
+
+.kala-wave-bar-h {
+  transform-origin: center;
+  animation: kala-wave-h 0.95s ease-in-out infinite;
+}
+
+/* Vinyl spin for split/album accents */
+@keyframes kala-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.kala-vinyl-spin {
+  animation: kala-spin 6s linear infinite;
+}
+
+/* Gentle breathing aura while AI thinks */
+@keyframes kala-ai-breathe {
+  0%, 100% { opacity: 0.22; transform: scaleX(0.9); }
+  50% { opacity: 0.72; transform: scaleX(1.04); }
+}
+
+.kala-ai-aura {
+  animation: kala-ai-breathe 1.8s ease-in-out infinite;
+}
