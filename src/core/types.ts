@@ -35,6 +35,7 @@ export type ModuleId =
   | 'focus'
   | 'shelf'
   | 'clipboard'
+  | 'convert'
   | 'audio'
   | 'world';
 

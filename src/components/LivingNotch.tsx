@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowRightLeft,
   Bot,
   CalendarCheck,
   CalendarDays,
@@ -48,6 +49,7 @@ import {
   MiniWave,
 } from './compact/CompactPages';
 import { CompactCalendarPage } from './compact/CompactCalendarPage';
+import { CompactConvertPage } from './compact/CompactConvertPage';
 import { CompactOcrPage } from './compact/CompactOcrPage';
 import { CompactTodayPage } from './compact/CompactTodayPage';
 import { KalaMark } from './motion/KalaMotion';
@@ -56,6 +58,7 @@ import { MiniWidgetCard } from './widgets/MiniWidgets';
 const AIView = lazy(() => import('./modules/AIView').then((m) => ({ default: m.AIView })));
 const AudioHudView = lazy(() => import('./modules/AudioHudView').then((m) => ({ default: m.AudioHudView })));
 const ClipboardView = lazy(() => import('./modules/ClipboardView').then((m) => ({ default: m.ClipboardView })));
+const ConvertView = lazy(() => import('./modules/ConvertView').then((m) => ({ default: m.ConvertView })));
 const FocusView = lazy(() => import('./modules/FocusView').then((m) => ({ default: m.FocusView })));
 const MediaView = lazy(() => import('./modules/MediaView').then((m) => ({ default: m.MediaView })));
 const NotesView = lazy(() => import('./modules/NotesView').then((m) => ({ default: m.NotesView })));
@@ -76,6 +79,7 @@ const ALL_COMPACT_PAGES: Array<{
   { id: 'media', label: 'Media', icon: Music2, fullModule: 'media', color: '#f43f5e' },
   { id: 'ai', label: 'Ask AI', icon: Bot, fullModule: 'ai', color: '#3b82f6' },
   { id: 'ocr', label: 'OCR', icon: ScanText, fullModule: 'clipboard', color: '#10b981' },
+  { id: 'convert', label: 'Convert', icon: ArrowRightLeft, fullModule: 'convert', color: '#06b6d4' },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays, fullModule: 'tasks', color: '#f59e0b' },
   { id: 'widgets', label: 'Widgets', icon: LayoutGrid, fullModule: 'widgets', color: '#22c55e' },
   { id: 'focus', label: 'Focus', icon: Timer, fullModule: 'focus', color: '#ef4444' },
@@ -94,6 +98,7 @@ const MODULE_ICONS: Record<ModuleId, ReactNode> = {
   focus: <Timer size={13} />,
   shelf: <FolderArchive size={13} />,
   clipboard: <ClipboardList size={13} />,
+  convert: <ArrowRightLeft size={13} />,
   audio: <SlidersHorizontal size={13} />,
   world: <Globe2 size={13} />,
 };
@@ -553,6 +558,8 @@ export function LivingNotch() {
         return <CompactAIPage onThinkingChange={setAiBusy} />;
       case 'ocr':
         return <CompactOcrPage />;
+      case 'convert':
+        return <CompactConvertPage />;
       case 'calendar':
         return <CompactCalendarPage />;
       case 'widgets':
@@ -595,6 +602,8 @@ export function LivingNotch() {
         return <ShelfView />;
       case 'clipboard':
         return <ClipboardView />;
+      case 'convert':
+        return <ConvertView />;
       case 'audio':
         return <AudioHudView />;
       case 'world':

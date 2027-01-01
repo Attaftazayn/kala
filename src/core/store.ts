@@ -99,7 +99,7 @@ const DEFAULT_SETTINGS: KalaSettings = {
   worldClockCity2: 'london',
   countdownLabel: 'Ramadan',
   countdownDate: '2027-02-08',
-  enabledPages: ['today', 'media', 'ai', 'ocr', 'calendar', 'widgets', 'focus', 'shelf'],
+  enabledPages: ['today', 'media', 'ai', 'ocr', 'convert', 'calendar', 'widgets', 'focus', 'shelf'],
   accentMode: 'blue',
   wallpaper: 'dusk',
   selectedDisplay: 'Display 1 — 2560×1440 (Primary)',
@@ -993,6 +993,11 @@ export const useKalaStore = create<KalaStore>()(
           if (aiIdx >= 0) enabledPages.splice(aiIdx + 1, 0, 'ocr');
           else enabledPages.push('ocr');
         }
+        if (!enabledPages.includes('convert')) {
+          const ocrIdx = enabledPages.indexOf('ocr');
+          if (ocrIdx >= 0) enabledPages.splice(ocrIdx + 1, 0, 'convert');
+          else enabledPages.push('convert');
+        }
         const widgetLeft =
           p.settings?.widgetLeft && p.settings.widgetLeft !== 'week'
             ? p.settings.widgetLeft
@@ -1028,6 +1033,11 @@ export const useKalaStore = create<KalaStore>()(
           aiModels: p.settings?.aiModels ?? {},
           aiBaseUrls: p.settings?.aiBaseUrls ?? {},
           enabledPages,
+          widgetOrder: Array.isArray(p.settings?.widgetOrder)
+            ? p.settings.widgetOrder.includes('convert')
+              ? p.settings.widgetOrder
+              : [...p.settings.widgetOrder, 'convert']
+            : [...current.settings.widgetOrder],
           widgetLeft,
           widgetRight,
           notchTheme:

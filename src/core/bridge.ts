@@ -61,6 +61,15 @@ export interface KalaNativeBridge {
   pickScreenColor(): Promise<string | null>;
   ocrScreenRegion(x: number, y: number, w: number, h: number): Promise<string>;
   ocrImageDataUrl(dataUrl: string): Promise<string>;
+  ffmpegStatus(): Promise<string | null>;
+  convertMediaPath(inputPath: string, targetExt: string, outStem?: string): Promise<string>;
+  convertMediaBase64(inputB64: string, srcExt: string, targetExt: string, stem: string): Promise<string>;
+  saveConvertedFile(filename: string, base64Data: string): Promise<string>;
+  revealFile(path: string): Promise<void>;
+  openFile(path: string): Promise<void>;
+  pdfPageCount(pdfB64: string): Promise<number>;
+  pdfRenderPagePngBase64(pdfB64: string, pageIndex: number, maxWidth: number): Promise<string>;
+  pdfToOcrText(pdfB64: string, maxPages: number): Promise<string>;
   saveSecret(key: string, value: string): Promise<'dpapi' | 'local'>;
   loadSecret(key: string): Promise<string | null>;
   getSystemActionLabel(action: string): string;
@@ -266,6 +275,63 @@ export const kalaBridge: KalaNativeBridge = {
       throw new Error('Offline Windows OCR requires the Kala desktop app.');
     }
     return await invoke<string>('ocr_image_base64', { dataUrl });
+  },
+
+  async ffmpegStatus(): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    try {
+      return await invoke<string | null>('ffmpeg_status');
+    } catch {
+      return null;
+    }
+  },
+
+  async convertMediaPath(inputPath: string, targetExt: string, outStem?: string): Promise<string> {
+    if (!isTauriRuntime()) throw new Error('ffmpeg requires the Kala desktop app.');
+    return await invoke<string>('convert_media_path', { inputPath, targetExt, outStem: outStem ?? null });
+  },
+
+  async convertMediaBase64(inputB64: string, srcExt: string, targetExt: string, stem: string): Promise<string> {
+    if (!isTauriRuntime()) throw new Error('ffmpeg requires the Kala desktop app.');
+    return await invoke<string>('convert_media_base64', { inputB64, srcExt, targetExt, stem });
+  },
+
+  async saveConvertedFile(filename: string, base64Data: string): Promise<string> {
+    if (!isTauriRuntime()) throw new Error('Disk save requires the Kala desktop app.');
+    return await invoke<string>('save_converted_file', { filename, base64Data });
+  },
+
+  async revealFile(path: string): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      await invoke('reveal_file', { path });
+    } catch {
+      // ignore
+    }
+  },
+
+  async openFile(path: string): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      await invoke('open_file', { path });
+    } catch {
+      // ignore
+    }
+  },
+
+  async pdfPageCount(pdfB64: string): Promise<number> {
+    if (!isTauriRuntime()) throw new Error('PDF rendering requires the Kala desktop app.');
+    return await invoke<number>('pdf_page_count', { pdfB64 });
+  },
+
+  async pdfRenderPagePngBase64(pdfB64: string, pageIndex: number, maxWidth: number): Promise<string> {
+    if (!isTauriRuntime()) throw new Error('PDF rendering requires the Kala desktop app.');
+    return await invoke<string>('pdf_render_page_png_base64', { pdfB64, pageIndex, maxWidth });
+  },
+
+  async pdfToOcrText(pdfB64: string, maxPages: number): Promise<string> {
+    if (!isTauriRuntime()) throw new Error('PDF OCR requires the Kala desktop app.');
+    return await invoke<string>('pdf_to_ocr_text', { pdfB64, maxPages });
   },
 
   async saveSecret(key: string, value: string): Promise<'dpapi' | 'local'> {

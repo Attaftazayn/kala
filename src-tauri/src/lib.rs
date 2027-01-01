@@ -1,3 +1,4 @@
+mod converter;
 mod http;
 mod ocr;
 mod secrets;
@@ -372,6 +373,76 @@ async fn ocr_image_base64(data_url: String) -> Result<String, String> {
         .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+async fn ffmpeg_status() -> Option<String> {
+    tauri::async_runtime::spawn_blocking(converter::find_ffmpeg)
+        .await
+        .unwrap_or(None)
+}
+
+#[tauri::command]
+async fn convert_media_path(input_path: String, target_ext: String, out_stem: Option<String>) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        converter::convert_media_path(&input_path, &target_ext, out_stem.as_deref())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn convert_media_base64(
+    input_b64: String,
+    src_ext: String,
+    target_ext: String,
+    stem: String,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        converter::convert_media_base64(&input_b64, &src_ext, &target_ext, &stem)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn save_converted_file(filename: String, base64_data: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || converter::save_converted_file(&filename, &base64_data))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn reveal_file(path: String) -> Result<(), String> {
+    converter::reveal_file(&path)
+}
+
+#[tauri::command]
+fn open_file(path: String) -> Result<(), String> {
+    converter::open_file(&path)
+}
+
+#[tauri::command]
+async fn pdf_page_count(pdf_b64: String) -> Result<u32, String> {
+    tauri::async_runtime::spawn_blocking(move || converter::pdf_page_count(&pdf_b64))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn pdf_render_page_png_base64(pdf_b64: String, page_index: u32, max_width: u32) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        converter::pdf_render_page_png_base64(&pdf_b64, page_index, max_width)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn pdf_to_ocr_text(pdf_b64: String, max_pages: u32) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || converter::pdf_to_ocr_text(&pdf_b64, max_pages))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let toggle = MenuItem::with_id(app, "toggle", "Show / Hide Notch", true, None::<&str>)?;
     let ask_ai = MenuItem::with_id(app, "ai", "Ask Kala AI (Ctrl+Alt+Space)", true, None::<&str>)?;
@@ -514,6 +585,15 @@ pub fn run() {
             http_request,
             ocr_screen_region,
             ocr_image_base64,
+            ffmpeg_status,
+            convert_media_path,
+            convert_media_base64,
+            save_converted_file,
+            reveal_file,
+            open_file,
+            pdf_page_count,
+            pdf_render_page_png_base64,
+            pdf_to_ocr_text,
         ])
         .setup(move |app| {
             let handle = app.handle();

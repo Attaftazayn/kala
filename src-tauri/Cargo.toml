@@ -1,6 +1,6 @@
 [package]
 name = "kala"
-version = "0.2.16"
+version = "0.2.17"
 description = "Kala — Minimal Living Notch for Windows"
 authors = ["Kala"]
 edition = "2021"
@@ -22,11 +22,13 @@ base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.60", features = [
+  "Data_Pdf",
   "Foundation",
   "Graphics_Imaging",
   "Media_Control",
   "Media_Ocr",
   "Storage_Streams",
+  "UI",
   "Win32_Foundation",
   "Win32_Graphics_Gdi",
   "Win32_Security_Cryptography",

@@ -151,6 +151,7 @@ const COMPACT_PAGE_LIST = [
   { id: 'media', label: 'Media & Lyrics' },
   { id: 'ai', label: 'Ask Kala AI' },
   { id: 'ocr', label: 'Screen OCR' },
+  { id: 'convert', label: 'File Converter' },
   { id: 'calendar', label: 'Calendar & Events' },
   { id: 'widgets', label: 'Widgets (L + R)' },
   { id: 'focus', label: 'Focus & Ambient' },
@@ -1282,7 +1283,7 @@ export function SettingsDrawer() {
 
                 {section === 'about' && (
                   <Group>
-                    <Row title="Kala" sub="Open-source living notch for Windows 10/11 — local-first, no paywall." right={<span className="font-mono-num text-[11px] text-[#cbb2ff]">v0.2.16</span>} />
+                    <Row title="Kala" sub="Open-source living notch for Windows 10/11 — local-first, no paywall." right={<span className="font-mono-num text-[11px] text-[#cbb2ff]">v0.2.17</span>} />
                     <Row title="Runtime" sub="Tauri v2 (Rust + Win32/WinRT)" right={<span className="text-[11px] text-[#9e94b4]">{isTauriRuntime() ? 'Tauri v2 Native' : 'Web Preview'}</span>} />
                   </Group>
                 )}

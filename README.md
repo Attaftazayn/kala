@@ -8,15 +8,15 @@
 Lightweight, local-first, customizable, and zero paywalls.
 
 <p>
-  <a href="https://github.com/Attaftazayn/kala/releases/tag/v0.2.16">
-    <img src="https://img.shields.io/badge/Download-v0.2.16_Windows_x64-3b82f6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Kala v0.2.16" />
+  <a href="https://github.com/Attaftazayn/kala/releases/tag/v0.2.17">
+    <img src="https://img.shields.io/badge/Download-v0.2.17_Windows_x64-3b82f6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Kala v0.2.17" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
   </a>
   <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white" alt="Tauri v2" />
   <img src="https://img.shields.io/badge/Rust-Win32%2FWinRT-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
-  <img src="https://img.shields.io/badge/Installer-1.40_MB-8b5cf6?style=for-the-badge" alt="1.40 MB Installer" />
+  <img src="https://img.shields.io/badge/Installer-1.44_MB-8b5cf6?style=for-the-badge" alt="1.44 MB Installer" />
 </p>
 
 <br />
@@ -82,20 +82,21 @@ Lightweight, local-first, customizable, and zero paywalls.
 | **Media & Synced Lyrics** | Real Windows **SMTC** playback control (zero phantom auto-skips), live **album-cover 2-tone gradient extraction**, synced **LRCLIB** lyrics with transform-safe auto-scroll centering, and standalone **Floating Lyrics** (independent of notch lyrics). |
 | **Ask Kala AI (Multi-Provider + Vision)** | Multi-turn chat with **persistent history**, auto-clear input, and image analysis (upload, drag-and-drop, or **`Ctrl+V`**). Supports **Google Gemini** (`AIza` / `AQ.`), **OpenRouter** (free models & auto vision fallback), **NVIDIA NIM**, **Cloudflare Workers AI**, **Groq**, **OpenAI-compatible**, **Anthropic**, and local **Ollama**. API keys encrypted with Windows **DPAPI**. |
 | **Offline Screen OCR** | Native **`Windows.Media.Ocr`** + Win32 region capture (**`Capture Screen Area`**), image upload, and `Ctrl+V` screenshot OCR — 100% offline, auto-copied to clipboard & history, with 1-click **`Ask AI`**. |
+| **Smart File Converter** | Drag-and-drop converter with contextual target chips (compact page + full tab): **PDF** → `PNG`/`JPG`/`WebP`/`TXT`/`MD`/`HTML` (WinRT `Data.Pdf` + OCR), **Images** → `PNG`/`JPG`/`WebP`/`BMP`/`ICO`/`PDF`/`OCR`/`Base64` (multi-image → Merged PDF/ZIP), **Office** (`DOCX`/`PPTX`/`XLSX`), **Data/Text** (`JSON` ↔ `CSV`/`TSV`/`YAML`/`XML`/`MD`/`HTML`/`PDF`), and **Audio/Video** (`MP4`/`WebM`/`MKV`/`MOV`/`GIF`/`MP3`/`WAV`/`FLAC`/`M4A`/`OGG`/`OPUS`) via local `ffmpeg`. Saves straight to `Downloads\Kala Converted`. |
 | **Compact `Today` & `Calendar`** | Minimalist **Today** mini hub (date, weather, next prayer countdown, upcoming event/tasks, inbox) plus a dedicated 1-month color-coded **Calendar** page. |
 | **Live Mini Widgets** | Pick any 2 side-by-side widgets for the notch: **Next Prayer**, **Water**, **Focus Today**, **World Clock**, **Real Laptop Battery**, **Moon Phase**, **Countdown**, and **Weather**. |
 | **Focus, Shelf & Clipboard** | Custom Pomodoro timer, offline Web Audio ambient mixer (rain, brown, white, drone), daily hydration tracker, drag-and-drop **File Shelf**, and unlimited **Clipboard History** with secret filtering. |
-| **Ultra-Lightweight** | ~**1.40 MB** NSIS installer (`~3.96 MB` exe), tray-resident, dynamic `WS_EX_NOACTIVATE` focus handling, and click-through hitbox polling. |
+| **Ultra-Lightweight** | ~**1.44 MB** NSIS installer (`~4.07 MB` exe), tray-resident, dynamic `WS_EX_NOACTIVATE` focus handling, and click-through hitbox polling. |
 
 ---
 
 ## Install
 
-1. Download **`Kala_0.2.16_x64-setup.exe`** from the [Releases page](https://github.com/Attaftazayn/kala/releases/tag/v0.2.16).
+1. Download **`Kala_0.2.17_x64-setup.exe`** from the [Releases page](https://github.com/Attaftazayn/kala/releases/tag/v0.2.17).
 2. Run the installer on Windows 10 or Windows 11 (x64) — installs per-user with **no Administrator rights required**.
 3. Kala auto-starts in your **system tray** on Windows sign-in (toggle anytime in **Settings → General** or right-click tray).
 
-> **SHA-256 (`Kala_0.2.16_x64-setup.exe`):** `57174FA98A4A70EEFC67150AB63A9800FB603C9E754618AD7C573CC98E44DB14`
+> **SHA-256 (`Kala_0.2.17_x64-setup.exe`):** `C6280BFB9D2199D9AC77F35A04CD16C18D0336D556340528442EE8E21565E1A8`
 
 ---
 
@@ -149,6 +150,7 @@ kala/
         ├── lib.rs     # Tray icon, global hotkeys, hitbox poller, WS_EX_NOACTIVATE, multi-monitor docking
         ├── smtc.rs    # Windows GlobalSystemMediaTransportControls + timeline extrapolation
         ├── ocr.rs     # Offline Windows.Media.Ocr + Win32 BitBlt screen region capture
+        ├── converter.rs # Native Windows.Data.Pdf renderer, PDF OCR, ffmpeg A/V runner & file export
         ├── http.rs    # Native CORS-free curl.exe -K - HTTP proxy
         ├── secrets.rs # Windows DPAPI encrypted API key storage
         └── system.rs  # Win32 battery status & taskbar color matching

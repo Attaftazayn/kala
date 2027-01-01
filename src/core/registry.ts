@@ -289,6 +289,14 @@ export const WIDGET_REGISTRY: WidgetManifest[] = [
     defaultEnabled: true,
   },
   {
+    id: 'convert',
+    label: 'File Converter',
+    shortLabel: 'Convert',
+    description: 'Offline drag-and-drop converter for PDF, images, Office, JSON/CSV/MD/YAML, and A/V (ffmpeg).',
+    category: 'productivity',
+    defaultEnabled: true,
+  },
+  {
     id: 'audio',
     label: 'Audio & System',
     shortLabel: 'System',
