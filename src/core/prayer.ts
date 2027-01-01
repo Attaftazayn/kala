@@ -124,6 +124,6 @@ export function getNextPrayer(schedule: PrayerSchedule[], now: Date): {
   return {
     next,
     minsLeft,
-    countdown: h > 0 ? `${h}j ${m}m` : `${m}m`,
+    countdown: h > 0 ? `${h}h ${m}m` : `${m}m`,
   };
 }

@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isTauriRuntime, kalaBridge } from '../core/bridge';
-import { getManifest } from '../core/registry';
+import { getManifest, resolveThemePreset } from '../core/registry';
 import { useKalaStore } from '../core/store';
 import type { ModuleId, NotchPosition } from '../core/types';
 import {
@@ -187,7 +187,6 @@ export function LivingNotch() {
   const focusMode = useKalaStore((s) => s.focusMode);
   const lyricsMode = useKalaStore((s) => s.lyricsMode);
   const aiMsgCount = useKalaStore((s) => s.aiMessages.length);
-  const hasOcrText = useKalaStore((s) => Boolean(s.lastOcrText));
   const floatingLyricsOpen = useKalaStore((s) => s.floatingLyricsOpen);
   const setFloatingLyricsOpen = useKalaStore((s) => s.setFloatingLyricsOpen);
   const hudToast = useKalaStore((s) => s.hudToast);
@@ -215,6 +214,7 @@ export function LivingNotch() {
 
   const hoverTimer = useRef<number | null>(null);
   const leaveTimer = useRef<number | null>(null);
+  const pageSwitchGraceUntilRef = useRef(0);
 
   // Track viewport width numerically & OS color scheme for Auto light/dark notch
   useEffect(() => {
@@ -265,6 +265,11 @@ export function LivingNotch() {
   const goTo = (nextIdx: number) => {
     if (pages.length === 0) return;
     const wrapped = (nextIdx + pages.length) % pages.length;
+    pageSwitchGraceUntilRef.current = Date.now() + 1100;
+    if (leaveTimer.current) {
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = null;
+    }
     setDir(wrapped >= pageIdx ? 1 : -1);
     setActiveCompactPage(pages[wrapped].id);
   };
@@ -280,6 +285,11 @@ export function LivingNotch() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  // Also protect hover during lyrics-wide ↔ compact transitions
+  useEffect(() => {
+    pageSwitchGraceUntilRef.current = Date.now() + 1100;
+  }, [currentPage?.id, lyricsMode]);
 
   useEffect(() => () => {
     if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
@@ -321,9 +331,11 @@ export function LivingNotch() {
     const focused = document.activeElement?.tagName;
     if (focused === 'INPUT' || focused === 'TEXTAREA' || focused === 'SELECT') return;
     if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    const inGrace = Date.now() < pageSwitchGraceUntilRef.current;
+    const delayMs = inGrace ? 1150 : 520;
     leaveTimer.current = window.setTimeout(() => {
       setNotchState('idle');
-    }, 380);
+    }, delayMs);
   };
 
   const track = tracks[trackIndex];
@@ -371,15 +383,10 @@ export function LivingNotch() {
   const pos: NotchPosition = settings.notchPosition ?? 'top';
   const isSide = pos === 'left' || pos === 'right';
   const isSideIdle = isSide && notchState === 'idle' && !showNotchHud && !showLyricsPill;
-  const isLightNotch = settings.notchTheme === 'light' || (settings.notchTheme === 'auto' && sysLight);
-  const isCalendarView =
-    notchState === 'expanded' && !notchExpandedFull && currentPage?.id === 'calendar';
+  const activeTheme = resolveThemePreset(settings.themeId, settings.notchTheme, sysLight);
+  const isLightNotch = activeTheme.mode === 'light';
   const isAIView =
     notchState === 'expanded' && !notchExpandedFull && currentPage?.id === 'ai';
-  const isTodayView =
-    notchState === 'expanded' && !notchExpandedFull && currentPage?.id === 'today';
-  const isOcrView =
-    notchState === 'expanded' && !notchExpandedFull && currentPage?.id === 'ocr';
   const [clockH, clockM] = clock.split(':');
   const hudAccentColor = !hudToast
     ? 'rgb(var(--accent-rgb))'
@@ -400,7 +407,7 @@ export function LivingNotch() {
       : '#f59e0b'
     : batteryRingColor;
 
-  // Compute true numeric pixel targets so spring animates both width & height butter-smoothly!
+  // Stable compact dimensions keep the shell steady across page switches so hover never drops unexpectedly!
   const targetWidth = isSideIdle
     ? 34
     : Math.min(
@@ -418,15 +425,7 @@ export function LivingNotch() {
                   ? 960
                   : showLyricsWide
                     ? 668
-                    : isCalendarView
-                      ? 560
-                      : isTodayView
-                        ? 500
-                        : isOcrView && hasOcrText
-                          ? 484
-                          : isAIView && aiMsgCount > 0
-                            ? 496
-                            : 446,
+                    : 540,
         Math.max(120, vw - 24),
       );
   const targetHeight = isSideIdle
@@ -443,20 +442,12 @@ export function LivingNotch() {
               ? activeModule === 'today'
                 ? 454
                 : 368
-              : isCalendarView
-                ? 228
-                : isAIView && aiMsgCount > 0
-                  ? 268
-                  : isOcrView && hasOcrText
-                    ? 224
-                    : isTodayView
-                      ? 206
-                      : isAIView
-                        ? 214
-                        : 198;
+              : isAIView && aiMsgCount > 0
+                ? 268
+                : 224;
 
   const isBottomAttached = pos === 'bottom' && isAttached && !isGlass;
-  const bottomFallback = isLightNotch ? '#ececef' : '#1c1c1c';
+  const bottomFallback = activeTheme.surface;
   const bottomSurfaceHex = isBottomAttached ? taskbarColor ?? bottomFallback : null;
   const bottomIsLight = (() => {
     if (!bottomSurfaceHex || bottomSurfaceHex.length !== 7) return isLightNotch;
@@ -471,19 +462,19 @@ export function LivingNotch() {
       : 'kala-notch-shell-bottom'
     : '';
 
-  // Match Windows 11 charcoal gray (#1c1c1c) in dark mode; when docked bottom solid, sample taskbar dynamically!
+  // Apply curated theme surface palette (or sample Windows taskbar dynamically when bottom-attached solid)
   const glassOpacity = Math.max(0.32, Math.min(0.88, (settings.glassTint / 100) * 0.68));
   const surfaceStyle = isGlass
     ? {
         backdropFilter: `blur(${settings.glassBlur}px) saturate(185%)`,
         WebkitBackdropFilter: `blur(${settings.glassBlur}px) saturate(185%)`,
         background: isLightNotch
-          ? `linear-gradient(180deg, rgba(255, 255, 255, ${Math.min(0.9, glassOpacity + 0.14)}) 0%, rgba(240, 240, 246, ${Math.min(0.92, glassOpacity + 0.16)}) 100%)`
-          : `linear-gradient(180deg, rgba(42, 42, 42, ${glassOpacity}) 0%, rgba(28, 28, 28, ${Math.min(0.92, glassOpacity + 0.1)}) 100%)`,
+          ? `linear-gradient(180deg, rgba(${activeTheme.glassTopRgb}, ${Math.min(0.92, glassOpacity + 0.16)}) 0%, rgba(${activeTheme.glassBottomRgb}, ${Math.min(0.94, glassOpacity + 0.18)}) 100%)`
+          : `linear-gradient(180deg, rgba(${activeTheme.glassTopRgb}, ${glassOpacity}) 0%, rgba(${activeTheme.glassBottomRgb}, ${Math.min(0.92, glassOpacity + 0.12)}) 100%)`,
       }
-    : { background: bottomSurfaceHex ?? (isLightNotch ? '#f4f4f7' : '#1c1c1c') };
+    : { background: bottomSurfaceHex ?? activeTheme.surface };
 
-  const earFill = bottomSurfaceHex ?? (isLightNotch ? '#f4f4f7' : '#1c1c1c');
+  const earFill = bottomSurfaceHex ?? activeTheme.surface;
   const earSize = isSideIdle
     ? 12
     : notchState === 'idle'

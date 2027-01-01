@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { GripVertical, Pause, Play, PinOff, X } from 'lucide-react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { isTauriRuntime, kalaBridge } from '../core/bridge';
+import { resolveThemePreset } from '../core/registry';
 import type { NoteItem } from '../core/types';
 import { useKalaStore } from '../core/store';
 import { MiniWave } from './compact/CompactPages';
@@ -119,9 +120,10 @@ export function FloatingOverlays() {
   const updateNote = useKalaStore((s) => s.updateNote);
   const toggleStickyNote = useKalaStore((s) => s.toggleStickyNote);
   const notchTheme = useKalaStore((s) => s.settings.notchTheme);
-  const isLight =
-    notchTheme === 'light' ||
-    (notchTheme === 'auto' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches);
+  const themeId = useKalaStore((s) => s.settings.themeId);
+  const sysLight = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches;
+  const activeTheme = resolveThemePreset(themeId, notchTheme, sysLight);
+  const isLight = activeTheme.mode === 'light';
 
   const lyricsHitbox = useExtraHitbox('floating-lyrics', floatingLyricsOpen);
   const boundsRef = useRef<HTMLDivElement>(null);

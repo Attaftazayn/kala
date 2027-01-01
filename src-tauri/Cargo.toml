@@ -1,6 +1,6 @@
 [package]
 name = "kala"
-version = "0.2.15"
+version = "0.2.16"
 description = "Kala — Minimal Living Notch for Windows"
 authors = ["Kala"]
 edition = "2021"

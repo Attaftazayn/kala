@@ -27,13 +27,13 @@ import {
   Upload,
   type LucideIcon,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { isTauriRuntime } from '../core/bridge';
+import { useEffect, useRef, useState } from 'react';
+import { isTauriRuntime, kalaBridge } from '../core/bridge';
 import { CITY_PRESETS } from '../core/prayer';
-import { ACCENT_PRESETS, getManifest } from '../core/registry';
+import { ACCENT_PRESETS, getManifest, THEME_PRESETS } from '../core/registry';
 import { listProviderModels, runAICompletion } from '../core/services';
 import { useKalaStore } from '../core/store';
-import type { AccentMode, AIProviderId, NotchPosition, NotchTheme, WallpaperPreset, WidgetSlotId } from '../core/types';
+import type { AccentMode, AIProviderId, NotchPosition, ThemeId, WallpaperPreset, WidgetSlotId } from '../core/types';
 import { MiniWidgetCard, WIDGET_SLOTS } from './widgets/MiniWidgets';
 
 type SettingsSection =
@@ -266,9 +266,32 @@ export function SettingsDrawer() {
   const [loadingModels, setLoadingModels] = useState(false);
   const [liveModels, setLiveModels] = useState<string[]>([]);
   const [aiTestMsg, setAiTestMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [autostartOn, setAutostartOn] = useState(true);
+  const [autostartBusy, setAutostartBusy] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
   const section = useKalaStore((s) => s.settingsSection) as SettingsSection;
   const setSection = useKalaStore((s) => s.setSettingsSection) as (s: SettingsSection) => void;
+
+  useEffect(() => {
+    if (!open || !isTauriRuntime()) return;
+    void kalaBridge.getAutostartEnabled().then(setAutostartOn);
+  }, [open]);
+
+  const handleToggleAutostart = async (next: boolean) => {
+    if (!isTauriRuntime()) {
+      setAutostartOn(next);
+      return;
+    }
+    setAutostartBusy(true);
+    const actual = await kalaBridge.setAutostart(next);
+    setAutostartBusy(false);
+    setAutostartOn(actual);
+    showHud({
+      kind: 'info',
+      label: actual ? 'Startup enabled' : 'Startup disabled',
+      sub: 'No administrator rights needed',
+    });
+  };
 
   const activeTitle =
     section === 'about' ? 'About' : NAV_ITEMS.find((n) => n.id === section)?.label ?? 'Settings';
@@ -598,25 +621,70 @@ export function SettingsDrawer() {
                     </Group>
 
                     <Group title="Theme, Placement & Accent">
-                      <Row
-                        title="Surface theme"
-                        sub="Dark (Windows gray), Light (pearl), or Auto (match Windows)"
-                        right={
-                          <div className="flex bg-white/[0.08] p-0.5 rounded-lg text-[11px]">
-                            {(['dark', 'light', 'auto'] as NotchTheme[]).map((t) => (
-                              <button
-                                key={t}
-                                onClick={() => updateSettings({ notchTheme: t })}
-                                className={`px-2.5 py-0.5 rounded-md capitalize cursor-pointer ${
-                                  settings.notchTheme === t ? 'bg-white/20 text-white font-medium' : 'text-[#9e94b4]'
-                                }`}
-                              >
-                                {t}
-                              </button>
-                            ))}
+                      <div className="px-3.5 py-3 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="text-[12.5px] font-medium text-[#f4f0fa]">Theme palette</div>
+                            <div className="text-[11px] text-[#9e94b4] mt-0.5">
+                              Curated presets from dark to light
+                            </div>
                           </div>
-                        }
-                      />
+                          <button
+                            onClick={() => updateSettings({ notchTheme: settings.notchTheme === 'auto' ? 'dark' : 'auto' })}
+                            className={`px-2.5 py-1 rounded-lg text-[10.5px] font-medium cursor-pointer border transition ${
+                              settings.notchTheme === 'auto'
+                                ? 'kala-accent-pill border-transparent'
+                                : 'bg-white/[0.06] border-white/12 text-[#d9cff0] hover:bg-white/[0.12]'
+                            }`}
+                            title="Match Windows light/dark theme automatically"
+                          >
+                            Auto (OS)
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-4 gap-2">
+                          {THEME_PRESETS.map((preset) => {
+                            const active = settings.notchTheme !== 'auto' && settings.themeId === preset.id;
+                            return (
+                              <button
+                                key={preset.id}
+                                onClick={() =>
+                                  updateSettings({
+                                    themeId: preset.id as ThemeId,
+                                    notchTheme: preset.mode,
+                                  })
+                                }
+                                className={`rounded-xl p-1.5 text-left border cursor-pointer transition ${
+                                  active
+                                    ? 'border-[rgb(var(--accent-rgb))] ring-1 ring-[rgba(var(--accent-rgb),0.4)] bg-white/[0.08]'
+                                    : 'border-white/12 hover:border-white/25 bg-white/[0.03]'
+                                }`}
+                                title={`${preset.label} (${preset.mode})`}
+                              >
+                                <div
+                                  className="h-7 rounded-lg overflow-hidden flex border mb-1"
+                                  style={{ background: preset.surface, borderColor: preset.line }}
+                                >
+                                  <div className="w-1/3 h-full" style={{ background: preset.sidebar }} />
+                                  <div className="flex-1 flex items-center justify-center gap-1">
+                                    <span
+                                      className="w-2.5 h-2.5 rounded-full"
+                                      style={{ background: preset.surfaceElev, border: `1px solid ${preset.line}` }}
+                                    />
+                                    <span
+                                      className="w-2 h-2 rounded-full"
+                                      style={{ background: preset.ink }}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-1 px-0.5">
+                                  <span className="text-[10.5px] font-medium text-[#f4f0fa] truncate">{preset.label}</span>
+                                  {active && <Check size={10} style={{ color: 'rgb(var(--accent-ink-rgb))' }} strokeWidth={3} />}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                       <Row
                         title="Notch position"
                         sub="Screen edge where Kala docks (Left/Right auto-rotate vertical)"
@@ -992,6 +1060,22 @@ export function SettingsDrawer() {
 
                 {section === 'general' && (
                   <>
+                    <Group title="Startup">
+                      <Row
+                        title="Launch at Windows startup"
+                        sub={
+                          autostartBusy
+                            ? 'Updating Windows startup entry…'
+                            : 'Runs automatically in the system tray when you sign in (no Administrator required)'
+                        }
+                        right={
+                          <Switch
+                            checked={autostartOn}
+                            onChange={(v) => void handleToggleAutostart(v)}
+                          />
+                        }
+                      />
+                    </Group>
                     <Group title="Data & Backup">
                       <Row
                         title="Export backup JSON"
@@ -1198,7 +1282,7 @@ export function SettingsDrawer() {
 
                 {section === 'about' && (
                   <Group>
-                    <Row title="Kala" sub="Open-source living notch for Windows 10/11 — local-first, no paywall." right={<span className="font-mono-num text-[11px] text-[#cbb2ff]">v0.2.15</span>} />
+                    <Row title="Kala" sub="Open-source living notch for Windows 10/11 — local-first, no paywall." right={<span className="font-mono-num text-[11px] text-[#cbb2ff]">v0.2.16</span>} />
                     <Row title="Runtime" sub="Tauri v2 (Rust + Win32/WinRT)" right={<span className="text-[11px] text-[#9e94b4]">{isTauriRuntime() ? 'Tauri v2 Native' : 'Web Preview'}</span>} />
                   </Group>
                 )}

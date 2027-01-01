@@ -81,6 +81,7 @@ const DEFAULT_SETTINGS: KalaSettings = {
   notchMode: 'arch',
   notchAttach: 'classic',
   notchTheme: 'dark',
+  themeId: 'obsidian',
   notchPosition: 'top',
   glassEnabled: true,
   glassTint: 88,
@@ -701,7 +702,7 @@ export const useKalaStore = create<KalaStore>()(
           const rest = s.tracks.filter((t) => !t.id.startsWith('smtc:'));
           const incomingPos = Math.round(data.positionSec);
           const smoothPos =
-            sameTrack && data.isPlaying && Math.abs(incomingPos - s.trackPosition) < 3
+            sameTrack && data.isPlaying && Math.abs(incomingPos - s.trackPosition) < 2.5
               ? s.trackPosition
               : incomingPos;
           return {
@@ -716,7 +717,14 @@ export const useKalaStore = create<KalaStore>()(
       tickTrack: () => {
         const s = get();
         if (!s.isPlaying) return;
-        const dur = s.tracks[s.trackIndex].duration;
+        const track = s.tracks[s.trackIndex];
+        if (!track || track.duration <= 0) return;
+        // Never fire SMTC "next" automatically when real Windows media plays — let the player advance itself!
+        if (isTauriRuntime() || track.id.startsWith('smtc:')) {
+          set({ trackPosition: Math.min(track.duration, s.trackPosition + 1) });
+          return;
+        }
+        const dur = track.duration;
         if (s.trackPosition + 1 >= dur) {
           if (s.repeat) set({ trackPosition: 0 });
           else get().nextTrack();
@@ -1026,6 +1034,13 @@ export const useKalaStore = create<KalaStore>()(
             p.settings?.notchTheme === 'light' || p.settings?.notchTheme === 'auto' || p.settings?.notchTheme === 'dark'
               ? p.settings.notchTheme
               : 'dark',
+          themeId:
+            p.settings?.themeId &&
+            ['obsidian', 'midnight', 'graphite', 'forest', 'plum', 'latte', 'pearl', 'sky'].includes(p.settings.themeId)
+              ? p.settings.themeId
+              : p.settings?.notchTheme === 'light'
+                ? 'pearl'
+                : 'obsidian',
           notchPosition:
             p.settings?.notchPosition === 'bottom' ||
             p.settings?.notchPosition === 'left' ||

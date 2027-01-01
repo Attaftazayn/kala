@@ -51,6 +51,7 @@ export interface KalaNativeBridge {
   setAlwaysOnTop(enabled: boolean): Promise<void>;
   setNotchPosition(position: 'top' | 'bottom' | 'left' | 'right', monitorName?: string): Promise<void>;
   listMonitors(): Promise<string[]>;
+  getAutostartEnabled(): Promise<boolean>;
   setAutostart(enabled: boolean): Promise<boolean>;
   getSmtcNowPlaying(): Promise<SmtcNowPlaying | null>;
   controlSmtc(action: 'toggle' | 'next' | 'prev' | 'seek', seekSec?: number): Promise<boolean>;
@@ -172,6 +173,15 @@ export const kalaBridge: KalaNativeBridge = {
       return await invoke<string[]>('list_monitors');
     } catch {
       return [];
+    }
+  },
+
+  async getAutostartEnabled(): Promise<boolean> {
+    if (!isTauriRuntime()) return false;
+    try {
+      return await invoke<boolean>('get_autostart_enabled');
+    } catch {
+      return false;
     }
   },
 

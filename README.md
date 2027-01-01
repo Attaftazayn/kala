@@ -8,8 +8,8 @@
 Lightweight, local-first, customizable, and zero paywalls.
 
 <p>
-  <a href="https://github.com/Attaftazayn/kala/releases/tag/v0.2.15">
-    <img src="https://img.shields.io/badge/Download-v0.2.15_Windows_x64-3b82f6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Kala v0.2.15" />
+  <a href="https://github.com/Attaftazayn/kala/releases/tag/v0.2.16">
+    <img src="https://img.shields.io/badge/Download-v0.2.16_Windows_x64-3b82f6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Kala v0.2.16" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
@@ -78,8 +78,8 @@ Lightweight, local-first, customizable, and zero paywalls.
 
 | Feature | What it does |
 | --- | --- |
-| **Living Notch Shell** | Dock at **Top, Left, Right, or Bottom** (with Windows 11 taskbar color matching). Choose **Classic** (attached concave SVG ears) or **Floating**, **Arch** or **Split** (3 capsules, stays split in Lyrics mode), **Dark (`#1C1C1C`) / Light / Auto**, frosted **Glass**, and **Lock/Pin** mode. |
-| **Media & Synced Lyrics** | Real Windows **SMTC** playback control, live **album-cover 2-tone gradient extraction**, synced **LRCLIB** lyrics with transform-safe auto-scroll centering, and draggable **Floating Lyrics** across the full monitor without clipping. |
+| **Living Notch Shell** | Dock at **Top, Left, Right, or Bottom** (with Windows 11 taskbar color matching). Choose **Classic** or **Floating**, **Arch** or **Split**, **8 curated themes** (Obsidian, Midnight, Graphite, Moss, Velvet, Sand, Pearl, Frost + **Auto OS**), frosted **Glass**, stable hover dimensions, and **Lock/Pin** mode. |
+| **Media & Synced Lyrics** | Real Windows **SMTC** playback control (zero phantom auto-skips), live **album-cover 2-tone gradient extraction**, synced **LRCLIB** lyrics with transform-safe auto-scroll centering, and standalone **Floating Lyrics** (independent of notch lyrics). |
 | **Ask Kala AI (Multi-Provider + Vision)** | Multi-turn chat with **persistent history**, auto-clear input, and image analysis (upload, drag-and-drop, or **`Ctrl+V`**). Supports **Google Gemini** (`AIza` / `AQ.`), **OpenRouter** (free models & auto vision fallback), **NVIDIA NIM**, **Cloudflare Workers AI**, **Groq**, **OpenAI-compatible**, **Anthropic**, and local **Ollama**. API keys encrypted with Windows **DPAPI**. |
 | **Offline Screen OCR** | Native **`Windows.Media.Ocr`** + Win32 region capture (**`Capture Screen Area`**), image upload, and `Ctrl+V` screenshot OCR — 100% offline, auto-copied to clipboard & history, with 1-click **`Ask AI`**. |
 | **Compact `Today` & `Calendar`** | Minimalist **Today** mini hub (date, weather, next prayer countdown, upcoming event/tasks, inbox) plus a dedicated 1-month color-coded **Calendar** page. |
@@ -91,11 +91,11 @@ Lightweight, local-first, customizable, and zero paywalls.
 
 ## Install
 
-1. Download **`Kala_0.2.15_x64-setup.exe`** from the [Releases page](https://github.com/Attaftazayn/kala/releases/tag/v0.2.15).
-2. Run the installer on Windows 10 or Windows 11 (x64).
-3. Kala lives quietly in your **system tray** — right-click the tray icon for quick actions, Settings, or Quit.
+1. Download **`Kala_0.2.16_x64-setup.exe`** from the [Releases page](https://github.com/Attaftazayn/kala/releases/tag/v0.2.16).
+2. Run the installer on Windows 10 or Windows 11 (x64) — installs per-user with **no Administrator rights required**.
+3. Kala auto-starts in your **system tray** on Windows sign-in (toggle anytime in **Settings → General** or right-click tray).
 
-> **SHA-256 (`Kala_0.2.15_x64-setup.exe`):** `F35441DB46B1F17CBD62FCE222EE2982006DFF64517E1E3141C46726F97DF7BF`
+> **SHA-256 (`Kala_0.2.16_x64-setup.exe`):** `57174FA98A4A70EEFC67150AB63A9800FB603C9E754618AD7C573CC98E44DB14`
 
 ---
 

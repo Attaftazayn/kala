@@ -251,7 +251,10 @@ export function DesktopStage() {
           </button>
 
           <button
-            onClick={() => updateSettings({ notchTheme: settings.notchTheme === 'light' ? 'dark' : 'light' })}
+            onClick={() => {
+              const next = settings.notchTheme === 'light' ? 'dark' : 'light';
+              updateSettings({ notchTheme: next, themeId: next === 'light' ? 'pearl' : 'obsidian' });
+            }}
             className={`px-2.5 py-1.5 rounded-full font-mono-num text-[9.5px] uppercase border backdrop-blur-md flex items-center gap-1 cursor-pointer transition ${pillSurface} opacity-80 hover:opacity-100`}
             title="Switch notch theme: Dark / Light"
           >

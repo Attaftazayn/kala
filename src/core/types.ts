@@ -1,6 +1,15 @@
 export type NotchMode = 'arch' | 'split';
 export type NotchAttach = 'classic' | 'floating';
 export type NotchTheme = 'dark' | 'light' | 'auto';
+export type ThemeId =
+  | 'obsidian'
+  | 'midnight'
+  | 'graphite'
+  | 'forest'
+  | 'plum'
+  | 'latte'
+  | 'pearl'
+  | 'sky';
 export type NotchPosition = 'top' | 'bottom' | 'left' | 'right';
 export type NotchState = 'idle' | 'compact' | 'expanded';
 export type AccentMode = 'blue' | 'amber' | 'red' | 'emerald' | 'lavender' | 'mono' | 'dynamic';
@@ -194,7 +203,8 @@ export interface WidgetManifest {
 export interface KalaSettings {
   notchMode: NotchMode;
   notchAttach: NotchAttach; // classic (menempel) vs floating (melayang)
-  notchTheme: NotchTheme; // dark | light | auto (ikuti OS)
+  notchTheme: NotchTheme; // dark | light | auto (follow OS)
+  themeId: ThemeId; // curated palette preset (dark -> light)
   notchPosition: NotchPosition; // top | bottom | left | right
   glassEnabled: boolean;
   glassTint: number; // 15..95

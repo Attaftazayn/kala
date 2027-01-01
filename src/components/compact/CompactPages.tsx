@@ -405,13 +405,27 @@ export function CompactMediaPage({ clock }: { clock: string }) {
 
           {/* Bottom control row */}
           <div className="flex items-center justify-between pt-1.5 pb-1">
-            <button
-              onClick={() => setShowLyrics(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#d9cff0]/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
-              title="Open side-by-side lyrics view"
-            >
-              <MessageSquareQuote size={16} />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setShowLyrics(true)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#d9cff0]/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                title="Open side-by-side lyrics view"
+              >
+                <MessageSquareQuote size={16} />
+              </button>
+              <button
+                onClick={() => setFloatingLyricsOpen(!floatingLyricsOpen)}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
+                  floatingLyricsOpen
+                    ? 'kala-accent-pill'
+                    : 'text-[#d9cff0]/80 hover:text-white hover:bg-white/10'
+                }`}
+                title={floatingLyricsOpen ? 'Close floating lyrics' : 'Pop out floating desktop lyrics (independent of notch)'}
+                aria-label="Toggle floating lyrics"
+              >
+                <ExternalLink size={14} />
+              </button>
+            </div>
 
             <div className="flex items-center gap-5">
               <button

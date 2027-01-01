@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { todayISO } from '../../core/parser';
+import { resolveThemePreset } from '../../core/registry';
 import { useKalaStore } from '../../core/store';
 
 interface MarkedEntry {
@@ -26,11 +27,8 @@ export function CompactCalendarPage() {
   const settings = useKalaStore((s) => s.settings);
   const openModule = useKalaStore((s) => s.openModule);
 
-  const isLight =
-    settings.notchTheme === 'light' ||
-    (settings.notchTheme === 'auto' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: light)').matches);
+  const sysLight = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches;
+  const isLight = resolveThemePreset(settings.themeId, settings.notchTheme, sysLight).mode === 'light';
 
   const badgeInk = (hex: string) => {
     if (!isLight) return hex;

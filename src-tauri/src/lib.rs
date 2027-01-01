@@ -286,6 +286,11 @@ fn dpapi_load_secret(key: String) -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
+fn get_autostart_enabled(app: AppHandle) -> bool {
+    app.autolaunch().is_enabled().unwrap_or(false)
+}
+
+#[tauri::command]
 fn toggle_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
     let autostart = app.autolaunch();
     if enabled {
@@ -294,6 +299,22 @@ fn toggle_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
         autostart.disable().map_err(|e| e.to_string())?;
     }
     autostart.is_enabled().map_err(|e| e.to_string())
+}
+
+/// Enable Windows HKCU Run autostart automatically once on first launch (zero Admin required).
+/// Respects user choice afterward if disabled via Settings or the tray menu.
+fn ensure_default_autostart(app: &AppHandle) {
+    let Some(base) = std::env::var_os("APPDATA").map(std::path::PathBuf::from) else {
+        return;
+    };
+    let dir = base.join("Kala");
+    let marker = dir.join(".autostart_init");
+    if marker.exists() {
+        return;
+    }
+    let _ = std::fs::create_dir_all(&dir);
+    let _ = app.autolaunch().enable();
+    let _ = std::fs::write(&marker, b"1");
 }
 
 #[tauri::command]
@@ -356,17 +377,24 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let ask_ai = MenuItem::with_id(app, "ai", "Ask Kala AI (Ctrl+Alt+Space)", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "Kala Settings", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let autostart = MenuItem::with_id(app, "autostart", "Toggle Start with Windows", true, None::<&str>)?;
+    let autostart_on = app.autolaunch().is_enabled().unwrap_or(false);
+    let autostart_label = if autostart_on {
+        "Start with Windows (On)"
+    } else {
+        "Start with Windows (Off)"
+    };
+    let autostart = MenuItem::with_id(app, "autostart", autostart_label, true, None::<&str>)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Kala", true, None::<&str>)?;
 
     let menu = Menu::with_items(app, &[&toggle, &ask_ai, &settings, &sep, &autostart, &sep2, &quit])?;
+    let autostart_item = autostart.clone();
 
     let mut builder = TrayIconBuilder::with_id("kala-tray")
         .menu(&menu)
         .tooltip("Kala — Living Notch")
         .show_menu_on_left_click(false)
-        .on_menu_event(|app, event| match event.id().as_ref() {
+        .on_menu_event(move |app, event| match event.id().as_ref() {
             "toggle" => {
                 if let Some(win) = app.get_webview_window("main") {
                     let visible = win.is_visible().unwrap_or(true);
@@ -398,6 +426,12 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
                 } else {
                     let _ = mgr.disable();
                 }
+                let actual = mgr.is_enabled().unwrap_or(false);
+                let _ = autostart_item.set_text(if actual {
+                    "Start with Windows (On)"
+                } else {
+                    "Start with Windows (Off)"
+                });
             }
             "quit" => app.exit(0),
             _ => {}
@@ -471,6 +505,7 @@ pub fn run() {
             list_monitors,
             dpapi_save_secret,
             dpapi_load_secret,
+            get_autostart_enabled,
             toggle_autostart,
             smtc_get_now_playing,
             smtc_control,
@@ -482,6 +517,7 @@ pub fn run() {
         ])
         .setup(move |app| {
             let handle = app.handle();
+            ensure_default_autostart(handle);
             setup_tray(handle)?;
             let _ = setup_shortcuts(handle);
 

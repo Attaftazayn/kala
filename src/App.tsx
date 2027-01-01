@@ -10,7 +10,7 @@ import { SettingsDrawer } from './components/SettingsDrawer';
 import { isTauriRuntime, kalaBridge } from './core/bridge';
 import { extractAlbumPalette } from './core/color';
 import { CITY_PRESETS } from './core/prayer';
-import { resolveAccentTokens } from './core/registry';
+import { resolveAccentTokens, resolveThemePreset } from './core/registry';
 import { fetchExchangeRates, fetchWeather, searchLrclib } from './core/services';
 import { useKalaStore } from './core/store';
 import type { AIProviderId } from './core/types';
@@ -185,11 +185,25 @@ export default function App() {
     };
   }, [anyModalOpen, shouldExpandOverlay, settings.notchPosition, settings.selectedDisplay]);
 
-  // Sync CSS design tokens for Surface theme (Dark/Light/Auto), neutral Glass, and customizable Accent
+  // Sync CSS design tokens for Curated Theme Palette (Dark -> Light / Auto), neutral Glass, and Accent
   useEffect(() => {
     const root = document.documentElement;
-    const applyTheme = (isLight: boolean) => {
+    const applyTheme = (sysLight: boolean) => {
+      const preset = resolveThemePreset(settings.themeId, settings.notchTheme, sysLight);
+      const isLight = preset.mode === 'light';
       root.setAttribute('data-notch-theme', isLight ? 'light' : 'dark');
+      root.style.setProperty('--surface', preset.surface);
+      root.style.setProperty('--surface-elev', preset.surfaceElev);
+      root.style.setProperty('--sidebar-bg', preset.sidebar);
+      root.style.setProperty('--glass-top-rgb', preset.glassTopRgb);
+      root.style.setProperty('--glass-bottom-rgb', preset.glassBottomRgb);
+      root.style.setProperty('--ink', preset.ink);
+      root.style.setProperty('--ink-muted', preset.inkMuted);
+      root.style.setProperty('--ink-dim', preset.inkDim);
+      root.style.setProperty('--line', preset.line);
+      root.style.setProperty('--notch-rim', preset.rim);
+      root.style.setProperty('--card-top', preset.cardTop);
+      root.style.setProperty('--card-bottom', preset.cardBottom);
       const tokens = resolveAccentTokens(settings.accentMode, tracks[trackIndex]?.accentRgb);
       const activeRgb = isLight && settings.accentMode === 'mono' ? tokens.lightRgb : tokens.rgb;
       root.style.setProperty('--accent-rgb', activeRgb);
@@ -208,9 +222,10 @@ export default function App() {
       mq.addEventListener('change', onChange);
       return () => mq.removeEventListener('change', onChange);
     }
-    applyTheme(settings.notchTheme === 'light');
+    applyTheme(false);
   }, [
     settings.notchTheme,
+    settings.themeId,
     settings.accentMode,
     settings.glassBlur,
     settings.glassOpacity,
