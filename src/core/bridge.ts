@@ -64,6 +64,7 @@ export interface KalaNativeBridge {
   ffmpegStatus(): Promise<string | null>;
   convertMediaPath(inputPath: string, targetExt: string, outStem?: string): Promise<string>;
   convertMediaBase64(inputB64: string, srcExt: string, targetExt: string, stem: string): Promise<string>;
+  readFileBase64(path: string): Promise<{ name: string; size: number; mime: string; base64: string }>;
   saveConvertedFile(filename: string, base64Data: string): Promise<string>;
   revealFile(path: string): Promise<void>;
   openFile(path: string): Promise<void>;
@@ -294,6 +295,11 @@ export const kalaBridge: KalaNativeBridge = {
   async convertMediaBase64(inputB64: string, srcExt: string, targetExt: string, stem: string): Promise<string> {
     if (!isTauriRuntime()) throw new Error('ffmpeg requires the Kala desktop app.');
     return await invoke<string>('convert_media_base64', { inputB64, srcExt, targetExt, stem });
+  },
+
+  async readFileBase64(path: string): Promise<{ name: string; size: number; mime: string; base64: string }> {
+    if (!isTauriRuntime()) throw new Error('Disk read requires the Kala desktop app.');
+    return await invoke<{ name: string; size: number; mime: string; base64: string }>('read_file_base64', { path });
   },
 
   async saveConvertedFile(filename: string, base64Data: string): Promise<string> {

@@ -73,6 +73,63 @@ fn unique_output_path(dir: &Path, filename: &str) -> PathBuf {
     dir.join(format!("{stem}_{}", std::process::id()))
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReadFileResult {
+    pub name: String,
+    pub size: u64,
+    pub mime: String,
+    pub base64: String,
+}
+
+pub fn read_file_base64(path: &str) -> Result<ReadFileResult, String> {
+    let p = Path::new(path);
+    if !p.exists() || !p.is_file() {
+        return Err("Dropped file not found on disk.".into());
+    }
+    let meta = std::fs::metadata(p).map_err(|e| format!("Failed reading file metadata: {e}"))?;
+    const MAX_BYTES: u64 = 60 * 1024 * 1024;
+    if meta.len() > MAX_BYTES {
+        return Err("File exceeds 60 MB direct read limit.".into());
+    }
+    let bytes = std::fs::read(p).map_err(|e| format!("Failed reading file: {e}"))?;
+    let name = p
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("file")
+        .to_string();
+    let ext = p
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let mime = match ext.as_str() {
+        "pdf" => "application/pdf",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        "bmp" => "image/bmp",
+        "gif" => "image/gif",
+        "svg" => "image/svg+xml",
+        "json" => "application/json",
+        "csv" => "text/csv",
+        "tsv" => "text/tab-separated-values",
+        "md" | "markdown" => "text/markdown",
+        "html" | "htm" => "text/html",
+        "xml" => "application/xml",
+        "yaml" | "yml" => "text/yaml",
+        "txt" | "log" => "text/plain",
+        _ => "application/octet-stream",
+    }
+    .to_string();
+    Ok(ReadFileResult {
+        name,
+        size: meta.len(),
+        mime,
+        base64: base64::engine::general_purpose::STANDARD.encode(bytes),
+    })
+}
+
 pub fn save_converted_file(filename: &str, base64_data: &str) -> Result<String, String> {
     let bytes = decode_b64(base64_data)?;
     let dir = downloads_out_dir()?;

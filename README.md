@@ -8,8 +8,8 @@
 Lightweight, local-first, customizable, and zero paywalls.
 
 <p>
-  <a href="https://github.com/Attaftazayn/kala/releases/tag/v0.2.17">
-    <img src="https://img.shields.io/badge/Download-v0.2.17_Windows_x64-3b82f6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Kala v0.2.17" />
+  <a href="https://github.com/Attaftazayn/kala/releases/tag/v0.2.18">
+    <img src="https://img.shields.io/badge/Download-v0.2.18_Windows_x64-3b82f6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Kala v0.2.18" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
@@ -79,24 +79,24 @@ Lightweight, local-first, customizable, and zero paywalls.
 | Feature | What it does |
 | --- | --- |
 | **Living Notch Shell** | Dock at **Top, Left, Right, or Bottom** (with Windows 11 taskbar color matching). Choose **Classic** or **Floating**, **Arch** or **Split**, **8 curated themes** (Obsidian, Midnight, Graphite, Moss, Velvet, Sand, Pearl, Frost + **Auto OS**), frosted **Glass**, stable hover dimensions, and **Lock/Pin** mode. |
-| **Media & Synced Lyrics** | Real Windows **SMTC** playback control (zero phantom auto-skips), live **album-cover 2-tone gradient extraction**, synced **LRCLIB** lyrics with transform-safe auto-scroll centering, and standalone **Floating Lyrics** (independent of notch lyrics). |
+| **Media & Synced Lyrics** | Real Windows **SMTC** multi-session priority (dedicated music players like Spotify beat WhatsApp Web tabs/notifications; zero phantom auto-skips), live **album-cover 2-tone gradient extraction**, smooth **auto-panning marquee lyrics** with edge fade masks, synced **LRCLIB** lyrics, and standalone **Floating Lyrics**. |
 | **Ask Kala AI (Multi-Provider + Vision)** | Multi-turn chat with **persistent history**, auto-clear input, and image analysis (upload, drag-and-drop, or **`Ctrl+V`**). Supports **Google Gemini** (`AIza` / `AQ.`), **OpenRouter** (free models & auto vision fallback), **NVIDIA NIM**, **Cloudflare Workers AI**, **Groq**, **OpenAI-compatible**, **Anthropic**, and local **Ollama**. API keys encrypted with Windows **DPAPI**. |
 | **Offline Screen OCR** | Native **`Windows.Media.Ocr`** + Win32 region capture (**`Capture Screen Area`**), image upload, and `Ctrl+V` screenshot OCR — 100% offline, auto-copied to clipboard & history, with 1-click **`Ask AI`**. |
-| **Smart File Converter** | Drag-and-drop converter with contextual target chips (compact page + full tab): **PDF** → `PNG`/`JPG`/`WebP`/`TXT`/`MD`/`HTML` (WinRT `Data.Pdf` + OCR), **Images** → `PNG`/`JPG`/`WebP`/`BMP`/`ICO`/`PDF`/`OCR`/`Base64` (multi-image → Merged PDF/ZIP), **Office** (`DOCX`/`PPTX`/`XLSX`), **Data/Text** (`JSON` ↔ `CSV`/`TSV`/`YAML`/`XML`/`MD`/`HTML`/`PDF`), and **Audio/Video** (`MP4`/`WebM`/`MKV`/`MOV`/`GIF`/`MP3`/`WAV`/`FLAC`/`M4A`/`OGG`/`OPUS`) via local `ffmpeg`. Saves straight to `Downloads\Kala Converted`. |
+| **Smart File Converter** | **Global drag-and-drop** onto the notch from anywhere (even while music is playing!) with contextual target chips: **PDF** → `PNG`/`JPG`/`WebP`/`TXT`/`MD`/`HTML` (WinRT `Data.Pdf` + OCR), **Images** → `PNG`/`JPG`/`WebP`/`BMP`/`ICO`/`PDF`/`OCR`/`Base64` (multi-image → Merged PDF/ZIP), **Office** (`DOCX`/`PPTX`/`XLSX`), **Data/Text** (`JSON` ↔ `CSV`/`TSV`/`YAML`/`XML`/`MD`/`HTML`/`PDF`), and **Audio/Video** (`MP4`/`WebM`/`MKV`/`MOV`/`GIF`/`MP3`/`WAV`/`FLAC`/`M4A`/`OGG`/`OPUS`) via local `ffmpeg`. Saves straight to `Downloads\Kala Converted`. |
 | **Compact `Today` & `Calendar`** | Minimalist **Today** mini hub (date, weather, next prayer countdown, upcoming event/tasks, inbox) plus a dedicated 1-month color-coded **Calendar** page. |
 | **Live Mini Widgets** | Pick any 2 side-by-side widgets for the notch: **Next Prayer**, **Water**, **Focus Today**, **World Clock**, **Real Laptop Battery**, **Moon Phase**, **Countdown**, and **Weather**. |
 | **Focus, Shelf & Clipboard** | Custom Pomodoro timer, offline Web Audio ambient mixer (rain, brown, white, drone), daily hydration tracker, drag-and-drop **File Shelf**, and unlimited **Clipboard History** with secret filtering. |
-| **Ultra-Lightweight** | ~**1.44 MB** NSIS installer (`~4.07 MB` exe), tray-resident, dynamic `WS_EX_NOACTIVATE` focus handling, and click-through hitbox polling. |
+| **Ultra-Lightweight** | ~**1.44 MB** NSIS installer (`~4.08 MB` exe), tray-resident, dynamic `WS_EX_NOACTIVATE` focus handling, and click-through hitbox polling. |
 
 ---
 
 ## Install
 
-1. Download **`Kala_0.2.17_x64-setup.exe`** from the [Releases page](https://github.com/Attaftazayn/kala/releases/tag/v0.2.17).
+1. Download **`Kala_0.2.18_x64-setup.exe`** from the [Releases page](https://github.com/Attaftazayn/kala/releases/tag/v0.2.18).
 2. Run the installer on Windows 10 or Windows 11 (x64) — installs per-user with **no Administrator rights required**.
 3. Kala auto-starts in your **system tray** on Windows sign-in (toggle anytime in **Settings → General** or right-click tray).
 
-> **SHA-256 (`Kala_0.2.17_x64-setup.exe`):** `C6280BFB9D2199D9AC77F35A04CD16C18D0336D556340528442EE8E21565E1A8`
+> **SHA-256 (`Kala_0.2.18_x64-setup.exe`):** `6BC322B93DB2F649749377C3162CF2B5AF783ECD3FC61DB197CB2B81DA976851`
 
 ---
 

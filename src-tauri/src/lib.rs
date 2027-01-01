@@ -90,7 +90,7 @@ fn start_hitbox_poller(
             let inside = if let (Ok(win_pos), Ok(scale)) = (window.inner_position(), window.scale_factor()) {
                 let lx = (pt.x - win_pos.x) as f64 / scale;
                 let ly = (pt.y - win_pos.y) as f64 / scale;
-                let pad = 8.0;
+                let pad = 14.0;
                 let in_rect = |r: &Hitbox| {
                     r.w > 0.0
                         && r.h > 0.0
@@ -404,6 +404,13 @@ async fn convert_media_base64(
 }
 
 #[tauri::command]
+async fn read_file_base64(path: String) -> Result<converter::ReadFileResult, String> {
+    tauri::async_runtime::spawn_blocking(move || converter::read_file_base64(&path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn save_converted_file(filename: String, base64_data: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || converter::save_converted_file(&filename, &base64_data))
         .await
@@ -588,6 +595,7 @@ pub fn run() {
             ffmpeg_status,
             convert_media_path,
             convert_media_base64,
+            read_file_base64,
             save_converted_file,
             reveal_file,
             open_file,

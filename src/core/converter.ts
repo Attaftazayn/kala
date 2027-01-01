@@ -1154,6 +1154,24 @@ async function finalizeText(
 
 /* ==================== MAIN DISPATCH ==================== */
 
+export async function pathsToConvertInputs(paths: string[]): Promise<ConvertInput[]> {
+  const results: ConvertInput[] = [];
+  for (const p of paths) {
+    const ext = getExt(p);
+    const name = p.split(/[/\\]/).pop() ?? p;
+    if (AUDIO_EXTS.has(ext) || VIDEO_EXTS.has(ext)) {
+      results.push({ name, size: 0, type: '', path: p });
+    } else {
+      const payload = await kalaBridge.readFileBase64(p);
+      const bytes = base64ToBytes(payload.base64);
+      const copy = new Uint8Array(bytes);
+      const file = new File([copy], payload.name, { type: payload.mime });
+      results.push({ name: payload.name, size: payload.size, type: payload.mime, file, path: p });
+    }
+  }
+  return results;
+}
+
 export async function convertFiles(
   inputs: ConvertInput[],
   targetId: string,

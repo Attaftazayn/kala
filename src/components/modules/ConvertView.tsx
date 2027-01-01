@@ -15,8 +15,8 @@ import {
   convertFiles,
   detectCategory,
   formatBytes,
-  getExt,
   getTargetOptions,
+  pathsToConvertInputs,
   type ConvertInput,
   type ConvertResult,
 } from '../../core/converter';
@@ -24,6 +24,9 @@ import { useKalaStore } from '../../core/store';
 
 export function ConvertView() {
   const showHud = useKalaStore((s) => s.showHud);
+  const pendingConvertPaths = useKalaStore((s) => s.pendingConvertPaths);
+  const pendingConvertFiles = useKalaStore((s) => s.pendingConvertFiles);
+  const clearPendingConvert = useKalaStore((s) => s.clearPendingConvert);
 
   const [inputs, setInputs] = useState<ConvertInput[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -39,45 +42,29 @@ export function ConvertView() {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     void kalaBridge.ffmpegStatus().then(setFfmpegPath);
-
-    let unlisten: (() => void) | undefined;
-    void import('@tauri-apps/api/webview')
-      .then(({ getCurrentWebview }) =>
-        getCurrentWebview().onDragDropEvent((ev) => {
-          if (ev.payload.type === 'enter' || ev.payload.type === 'over') {
-            setDragging(true);
-          } else if (ev.payload.type === 'leave') {
-            setDragging(false);
-          } else if (ev.payload.type === 'drop') {
-            setDragging(false);
-            const paths = ev.payload.paths ?? [];
-            if (paths.length === 0) return;
-            // Attach real disk path for large audio/video files (HTML5 onDrop handles File bytes for docs/images!)
-            const mediaExts = new Set(['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'wma', 'opus', 'mp4', 'mkv', 'mov', 'avi', 'webm', 'flv', 'wmv']);
-            const allMedia = paths.every((p) => mediaExts.has(getExt(p)));
-            if (allMedia) {
-              setError(null);
-              setInputs(
-                paths.map((p) => ({
-                  name: p.split(/[/\\]/).pop() ?? p,
-                  size: 0,
-                  type: '',
-                  path: p,
-                })),
-              );
-            }
-          }
-        }),
-      )
-      .then((fn) => {
-        unlisten = fn;
-      })
-      .catch(() => {});
-
-    return () => {
-      unlisten?.();
-    };
   }, []);
+
+  // Consume any files dropped globally onto the notch (Tauri paths or browser Files)
+  useEffect(() => {
+    if (pendingConvertPaths.length > 0) {
+      const paths = [...pendingConvertPaths];
+      clearPendingConvert();
+      setError(null);
+      setBusy(true);
+      setProgress({ label: 'Loading dropped file…', pct: 20 });
+      void pathsToConvertInputs(paths)
+        .then((loaded) => setInputs(loaded))
+        .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+        .finally(() => {
+          setBusy(false);
+          setProgress({ label: '', pct: 0 });
+        });
+    } else if (pendingConvertFiles.length > 0) {
+      const files = [...pendingConvertFiles];
+      clearPendingConvert();
+      acceptFiles(files);
+    }
+  }, [pendingConvertPaths, pendingConvertFiles, clearPendingConvert]);
 
   const targets = useMemo(() => getTargetOptions(inputs), [inputs]);
   const primaryCat = inputs.length === 1 ? detectCategory(inputs[0]) : inputs.length > 1 ? 'batch' : null;

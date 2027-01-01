@@ -410,6 +410,11 @@ interface KalaStore {
   setOcrSnipRequested: (v: boolean) => void;
   setLastOcrText: (text: string) => void;
   requestOcrSnip: () => void;
+  pendingConvertPaths: string[];
+  pendingConvertFiles: File[];
+  queueConvertPaths: (paths: string[]) => void;
+  queueConvertFiles: (files: File[]) => void;
+  clearPendingConvert: () => void;
   setFloatingLyricsOpen: (open: boolean) => void;
   setFloatingLyricsPos: (pos: { x: number; y: number }) => void;
   setLyricsMode: (on: boolean) => void;
@@ -505,6 +510,8 @@ export const useKalaStore = create<KalaStore>()(
       screenToolsOpen: false,
       ocrSnipRequested: false,
       lastOcrText: '',
+      pendingConvertPaths: [],
+      pendingConvertFiles: [],
       floatingLyricsOpen: false,
       floatingLyricsPos: { x: 40, y: 120 },
       lyricsMode: false,
@@ -580,6 +587,23 @@ export const useKalaStore = create<KalaStore>()(
       setOcrSnipRequested: (ocrSnipRequested) => set({ ocrSnipRequested }),
       setLastOcrText: (lastOcrText) => set({ lastOcrText }),
       requestOcrSnip: () => set({ screenToolsOpen: true, ocrSnipRequested: true }),
+      queueConvertPaths: (paths) =>
+        set({
+          pendingConvertPaths: paths,
+          pendingConvertFiles: [],
+          activeCompactPage: 'convert',
+          notchExpandedFull: false,
+          notchState: 'expanded',
+        }),
+      queueConvertFiles: (files) =>
+        set({
+          pendingConvertFiles: files,
+          pendingConvertPaths: [],
+          activeCompactPage: 'convert',
+          notchExpandedFull: false,
+          notchState: 'expanded',
+        }),
+      clearPendingConvert: () => set({ pendingConvertPaths: [], pendingConvertFiles: [] }),
       setFloatingLyricsOpen: (floatingLyricsOpen) => set({ floatingLyricsOpen }),
       setFloatingLyricsPos: (floatingLyricsPos) => set({ floatingLyricsPos }),
       setLyricsMode: (lyricsMode) => set({ lyricsMode }),

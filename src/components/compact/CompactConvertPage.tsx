@@ -6,6 +6,7 @@ import {
   detectCategory,
   formatBytes,
   getTargetOptions,
+  pathsToConvertInputs,
   type ConvertInput,
   type ConvertResult,
 } from '../../core/converter';
@@ -14,6 +15,9 @@ import { useKalaStore } from '../../core/store';
 export function CompactConvertPage() {
   const openModule = useKalaStore((s) => s.openModule);
   const showHud = useKalaStore((s) => s.showHud);
+  const pendingConvertPaths = useKalaStore((s) => s.pendingConvertPaths);
+  const pendingConvertFiles = useKalaStore((s) => s.pendingConvertFiles);
+  const clearPendingConvert = useKalaStore((s) => s.clearPendingConvert);
 
   const [inputs, setInputs] = useState<ConvertInput[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -29,6 +33,29 @@ export function CompactConvertPage() {
       void kalaBridge.ffmpegStatus().then(setFfmpegPath);
     }
   }, []);
+
+  // Auto-consume files dropped onto the notch from anywhere (even while music is playing!)
+  useEffect(() => {
+    if (pendingConvertPaths.length > 0) {
+      const paths = [...pendingConvertPaths];
+      clearPendingConvert();
+      setError(null);
+      setResult(null);
+      setBusy(true);
+      setProgress('Loading dropped file…');
+      void pathsToConvertInputs(paths)
+        .then((loaded) => setInputs(loaded))
+        .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+        .finally(() => {
+          setBusy(false);
+          setProgress('');
+        });
+    } else if (pendingConvertFiles.length > 0) {
+      const files = [...pendingConvertFiles];
+      clearPendingConvert();
+      acceptFiles(files);
+    }
+  }, [pendingConvertPaths, pendingConvertFiles, clearPendingConvert]);
 
   const targets = useMemo(() => getTargetOptions(inputs), [inputs]);
   const srcCategory = inputs.length === 1 ? detectCategory(inputs[0]).toUpperCase() : inputs.length > 1 ? `${inputs.length} FILES` : '';

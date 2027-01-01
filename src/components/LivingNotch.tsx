@@ -103,6 +103,64 @@ const MODULE_ICONS: Record<ModuleId, ReactNode> = {
   world: <Globe2 size={13} />,
 };
 
+/** Auto-panning marquee lyric line with soft edge fade masks so long lyrics never truncate mid-word */
+function MarqueeLyric({
+  text,
+  progress,
+  className = '',
+}: {
+  text: string;
+  progress: number;
+  className?: string;
+}) {
+  const vpRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLSpanElement>(null);
+  const [overflowPx, setOverflowPx] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!vpRef.current || !innerRef.current) {
+        setOverflowPx(0);
+        return;
+      }
+      setOverflowPx(Math.max(0, innerRef.current.scrollWidth - vpRef.current.clientWidth));
+    };
+    measure();
+    const t = window.setTimeout(measure, 120);
+    return () => window.clearTimeout(t);
+  }, [text]);
+
+  const panX =
+    overflowPx > 0
+      ? -Math.round(overflowPx * Math.min(1, Math.max(0, (progress - 0.12) / 0.72)))
+      : 0;
+
+  return (
+    <div
+      ref={vpRef}
+      className={`overflow-hidden whitespace-nowrap ${className}`}
+      style={
+        overflowPx > 0
+          ? {
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 10px, black calc(100% - 10px), transparent 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 10px, black calc(100% - 10px), transparent 100%)',
+            }
+          : undefined
+      }
+    >
+      <span
+        ref={innerRef}
+        className="inline-block whitespace-nowrap transition-transform duration-500 ease-linear"
+        style={{ transform: `translateX(${panX}px)` }}
+      >
+        {text}
+      </span>
+    </div>
+  );
+}
+
 /** Seamless concave SVG ears sized inside the straight edge tangent (zero subpixel seam) */
 function NotchEars({ pos, size, fill }: { pos: NotchPosition; size: number; fill: string }) {
   const hPath = 'M 0 0 L 100 0 L 100 100 A 100 100 0 0 0 0 0 Z';
@@ -194,6 +252,8 @@ export function LivingNotch() {
   const aiMsgCount = useKalaStore((s) => s.aiMessages.length);
   const floatingLyricsOpen = useKalaStore((s) => s.floatingLyricsOpen);
   const setFloatingLyricsOpen = useKalaStore((s) => s.setFloatingLyricsOpen);
+  const queueConvertPaths = useKalaStore((s) => s.queueConvertPaths);
+  const queueConvertFiles = useKalaStore((s) => s.queueConvertFiles);
   const hudToast = useKalaStore((s) => s.hudToast);
   const showNotchHud = Boolean(hudToast) && notchState !== 'expanded';
   const hasMediaPaused = !isPlaying && hasMediaSession;
@@ -209,6 +269,7 @@ export function LivingNotch() {
   const [dir, setDir] = useState(1);
   const [aiBusy, setAiBusy] = useState(false);
   const [dotsHover, setDotsHover] = useState(false);
+  const [isFileDragging, setIsFileDragging] = useState(false);
   const [vw, setVw] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1280));
   const [sysLight, setSysLight] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: light)').matches : false,
@@ -291,6 +352,84 @@ export function LivingNotch() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // Global drag-and-drop listener: dragging a file onto the notch from Explorer works in ANY state (even while playing music!)
+  useEffect(() => {
+    const enterDrag = () => {
+      setIsFileDragging(true);
+      pageSwitchGraceUntilRef.current = Date.now() + 2500;
+      if (leaveTimer.current) {
+        window.clearTimeout(leaveTimer.current);
+        leaveTimer.current = null;
+      }
+      setNotchExpandedFull(false);
+      setNotchState('expanded');
+    };
+
+    let unlistenTauri: (() => void) | undefined;
+    if (isTauriRuntime()) {
+      void import('@tauri-apps/api/webview')
+        .then(({ getCurrentWebview }) =>
+          getCurrentWebview().onDragDropEvent((ev) => {
+            if (ev.payload.type === 'enter' || ev.payload.type === 'over') {
+              enterDrag();
+            } else if (ev.payload.type === 'leave') {
+              setIsFileDragging(false);
+            } else if (ev.payload.type === 'drop') {
+              setIsFileDragging(false);
+              const paths = ev.payload.paths ?? [];
+              if (paths.length > 0) {
+                pageSwitchGraceUntilRef.current = Date.now() + 3000;
+                queueConvertPaths(paths);
+              }
+            }
+          }),
+        )
+        .then((fn) => {
+          unlistenTauri = fn;
+        })
+        .catch(() => {});
+    }
+
+    let dragDepth = 0;
+    const onWinEnter = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        dragDepth++;
+        enterDrag();
+      }
+    };
+    const onWinOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+      }
+    };
+    const onWinLeave = (e: DragEvent) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) setIsFileDragging(false);
+      }
+    };
+    const onWinDrop = (e: DragEvent) => {
+      dragDepth = 0;
+      setIsFileDragging(false);
+      if (e.dataTransfer?.files?.length && !isTauriRuntime()) {
+        e.preventDefault();
+        pageSwitchGraceUntilRef.current = Date.now() + 3000;
+        queueConvertFiles(Array.from(e.dataTransfer.files));
+      }
+    };
+    window.addEventListener('dragenter', onWinEnter);
+    window.addEventListener('dragover', onWinOver);
+    window.addEventListener('dragleave', onWinLeave);
+    window.addEventListener('drop', onWinDrop);
+    return () => {
+      unlistenTauri?.();
+      window.removeEventListener('dragenter', onWinEnter);
+      window.removeEventListener('dragover', onWinOver);
+      window.removeEventListener('dragleave', onWinLeave);
+      window.removeEventListener('drop', onWinDrop);
+    };
+  }, [queueConvertPaths, queueConvertFiles, setNotchExpandedFull, setNotchState]);
+
   // Also protect hover during lyrics-wide ↔ compact transitions
   useEffect(() => {
     pageSwitchGraceUntilRef.current = Date.now() + 1100;
@@ -344,10 +483,21 @@ export function LivingNotch() {
   };
 
   const track = tracks[trackIndex];
-  const activeLyricLine =
+  const activeLyricIdx =
     track.lyrics.length > 0
-      ? ([...track.lyrics].reverse().find((l) => l.time <= trackPosition) ?? track.lyrics[0])?.text
-      : 'Lyrics not available';
+      ? Math.max(
+          0,
+          track.lyrics.reduce((acc, l, idx) => (l.time <= trackPosition ? idx : acc), 0),
+        )
+      : 0;
+  const activeLyricObj = track.lyrics.length > 0 ? track.lyrics[activeLyricIdx] : null;
+  const activeLyricLine = activeLyricObj ? activeLyricObj.text : 'Lyrics not available';
+  const nextLyricTime =
+    (activeLyricObj ? track.lyrics[activeLyricIdx + 1]?.time : undefined) ??
+    (activeLyricObj ? activeLyricObj.time + 7 : 7);
+  const lyricLineProgress = activeLyricObj
+    ? Math.max(0, Math.min(1, (trackPosition - activeLyricObj.time) / Math.max(1, nextLyricTime - activeLyricObj.time)))
+    : 0;
   const showLyricsWide =
     notchState === 'expanded' && !notchExpandedFull && currentPage?.id === 'media' && lyricsMode;
   const showLyricsPill =
@@ -421,7 +571,7 @@ export function LivingNotch() {
           : showLyricsPill
             ? isSide
               ? 320
-              : 368
+              : 436
             : notchState === 'idle'
               ? 152
               : notchState === 'compact'
@@ -710,7 +860,7 @@ export function LivingNotch() {
             isSide
               ? 'w-9 py-3 px-0 flex-col gap-2'
               : showLyricsPill
-                ? 'h-9 px-2.5 flex-row gap-2 max-w-[340px]'
+                ? 'h-9 px-2.5 flex-row gap-2 max-w-[420px]'
                 : 'h-9 px-3.5 flex-row gap-2.5 max-w-[300px]'
           } rounded-full flex items-center cursor-pointer`}
         >
@@ -733,9 +883,11 @@ export function LivingNotch() {
                   <Music2 size={10} className="text-white/85" />
                 )}
               </div>
-              <span className="relative z-10 text-[11.5px] font-medium text-[#f6f3fc] truncate max-w-[230px]">
-                {activeLyricLine}
-              </span>
+              <MarqueeLyric
+                text={activeLyricLine}
+                progress={lyricLineProgress}
+                className="relative z-10 text-[11.5px] font-medium text-[#f6f3fc] max-w-[310px]"
+              />
               <span
                 role="button"
                 tabIndex={0}
@@ -961,18 +1113,18 @@ export function LivingNotch() {
                   )}
                 </div>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
+                  <motion.div
                     key={activeLyricLine}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2 }}
-                    className={`flex-1 text-center text-[12px] font-medium truncate ${
+                    className={`flex-1 min-w-0 text-[12px] font-medium text-center ${
                       track.lyrics.length === 0 ? 'text-[#cfc4e3]/80' : 'text-[#f6f3fc]'
                     }`}
                   >
-                    {activeLyricLine}
-                  </motion.span>
+                    <MarqueeLyric text={activeLyricLine} progress={lyricLineProgress} />
+                  </motion.div>
                 </AnimatePresence>
                 <button
                   onClick={(e) => {
@@ -1100,7 +1252,7 @@ export function LivingNotch() {
                 }}
                 exit={{ opacity: 0, y: -8, scale: 0.96 }}
                 transition={{ duration: isFast ? 0.14 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 px-8 pt-4 pb-2 flex flex-col justify-between"
+                className="absolute inset-0 px-11 pt-3.5 pb-2 flex flex-col justify-between"
                 onWheel={(e) => {
                   if (Math.abs(e.deltaX) > 24) goTo(pageIdx + (e.deltaX > 0 ? 1 : -1));
                 }}
@@ -1111,9 +1263,9 @@ export function LivingNotch() {
                     setNotchExpandedFull(true);
                   }}
                   title="Open full view (all features)"
-                  className="absolute left-1.5 top-1.5 w-7 h-7 rounded-full flex items-center justify-center text-white/55 hover:text-[#f4f0fa] hover:bg-white/10 cursor-pointer transition z-20"
+                  className="absolute left-3 top-3 w-6 h-6 rounded-full flex items-center justify-center text-white/55 hover:text-[#f4f0fa] hover:bg-white/12 cursor-pointer transition z-20"
                 >
-                  <Maximize2 size={12} />
+                  <Maximize2 size={11} />
                 </button>
 
                 <button
@@ -1122,22 +1274,22 @@ export function LivingNotch() {
                     setNotchState('idle');
                   }}
                   title="Collapse to compact pill"
-                  className="absolute right-1.5 top-1.5 w-7 h-7 rounded-full flex items-center justify-center text-white/55 hover:text-[#f4f0fa] hover:bg-white/10 cursor-pointer transition z-20"
+                  className="absolute right-3 top-3 w-6 h-6 rounded-full flex items-center justify-center text-white/55 hover:text-[#f4f0fa] hover:bg-white/12 cursor-pointer transition z-20"
                 >
-                  <Minimize2 size={12} />
+                  <Minimize2 size={11} />
                 </button>
 
                 <button
                   onClick={() => goTo(pageIdx - 1)}
                   aria-label="Previous page"
-                  className="absolute left-1 top-[44%] -translate-y-1/2 w-6 h-10 flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover/notch:opacity-100 cursor-pointer transition"
+                  className="absolute left-1.5 top-[48%] -translate-y-1/2 w-6 h-10 flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover/notch:opacity-100 cursor-pointer transition"
                 >
                   <ChevronLeft size={15} />
                 </button>
                 <button
                   onClick={() => goTo(pageIdx + 1)}
                   aria-label="Next page"
-                  className="absolute right-1 top-[44%] -translate-y-1/2 w-6 h-10 flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover/notch:opacity-100 cursor-pointer transition"
+                  className="absolute right-1.5 top-[48%] -translate-y-1/2 w-6 h-10 flex items-center justify-center text-white/50 hover:text-white opacity-0 group-hover/notch:opacity-100 cursor-pointer transition"
                 >
                   <ChevronRight size={15} />
                 </button>
@@ -1325,6 +1477,32 @@ export function LivingNotch() {
                       </Suspense>
                     </motion.div>
                   </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Instant global Drop-to-Convert overlay when dragging files from Explorer over the notch */}
+          <AnimatePresence>
+            {isFileDragging && (
+              <motion.div
+                key="global-drop-overlay"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.14 }}
+                className="pointer-events-none absolute inset-2 z-40 rounded-[20px] border-2 border-dashed flex items-center justify-center gap-2.5 backdrop-blur-md"
+                style={{
+                  borderColor: 'rgb(var(--accent-rgb))',
+                  background: isLightNotch ? 'rgba(255,255,255,0.88)' : 'rgba(20,20,24,0.88)',
+                }}
+              >
+                <ArrowRightLeft size={18} style={{ color: 'rgb(var(--accent-rgb))' }} />
+                <div className="text-left">
+                  <div className="text-[13px] font-semibold text-[#f4f0fa]">Drop to convert</div>
+                  <div className="text-[10px] text-[#9e94b4]">
+                    PDF · Images · Office · Data · Audio / Video
+                  </div>
                 </div>
               </motion.div>
             )}
